@@ -156,13 +156,13 @@ test('solar panel, emergency repair and the wider mine shield work in battle', (
   b = go(['v....'], {}, 'shield'); round(b); assert.equal(b.units[0].hp, 4000 - R.BURN / 2); b = go(['.....'], { flare: 2 }, 'shield'); round(b); assert.equal(b.units[0].hp, 4000 - R.FLARE.hp / 2); b = go(['o....'], {}, 'shield'); assert.equal(R.blastRisk(b, b.units[0]), R.FUEL_BLAST / 2);
 });
 test('modules sell for their full price, only spare ones, and never the ace core', () => {
-  const f = garage({ credits: 2000 }); assert.ok(U.buyModule(f, 'barrier')); assert.ok(U.fit(f, 'paladin', 0, 'barrier')); assert.ok(!U.sellModule(f, 'barrier')); U.unfit(f, 'paladin', 'barrier'); assert.ok(U.sellModule(f, 'barrier')); assert.equal(f.credits, 2000); assert.equal(U.spare(f, 'barrier'), 0); assert.ok(!U.sellModule(f, 'barrier')); assert.ok(!U.sellModule(f, 'kit'));
-  U.gain(f, 'ace'); assert.ok(!U.sellModule(f, 'ace')); assert.equal(f.credits, 2000); f.credits = 7000; assert.ok(U.buyModule(f, 'fortress') && U.sellModule(f, 'fortress') && U.buyModule(f, 'fortress')); assert.equal(f.credits, 0);
+  const f = garage({ credits: 1500 }); assert.ok(U.buyModule(f, 'barrier')); assert.ok(U.fit(f, 'paladin', 0, 'barrier')); assert.ok(!U.sellModule(f, 'barrier')); U.unfit(f, 'paladin', 'barrier'); assert.ok(U.sellModule(f, 'barrier')); assert.equal(f.credits, 1500); assert.equal(U.spare(f, 'barrier'), 0); assert.ok(!U.sellModule(f, 'barrier')); assert.ok(!U.sellModule(f, 'kit'));
+  U.gain(f, 'ace'); assert.ok(!U.sellModule(f, 'ace')); assert.equal(f.credits, 1500); f.credits = 6000; assert.ok(U.buyModule(f, 'fortress') && U.sellModule(f, 'fortress') && U.buyModule(f, 'fortress')); assert.equal(f.credits, 0);
 });
-test('barrier tiers: each blocks more for more energy, one on a ship, and only so many to own', () => {
-  const up = (...modules) => U.upgrade(stats.paladin, { modules }), ids = ['barrier', 'heavy', 'fortress']; assert.deepEqual(ids.map(m => [up(m).barrier.block, up(m).barrier.en, up(m).barrier.tier]), [[1000, 20, 1], [2000, 40, 2], [4000, 80, 3]]);
-  assert.deepEqual(up('heavy', 'fortress', 'kit').modules, ['heavy', 'kit']); assert.equal(up('heavy', 'fortress').barrier.block, 2000); assert.deepEqual(ids.map(m => R.own(stats.paladin, { modules: [m] }, true).barrier.block), [600, 1200, 2400]);
-  const f = garage({ credits: 30000 }); assert.ok(U.buyModule(f, 'heavy') && U.buyModule(f, 'heavy') && U.buyModule(f, 'fortress')); const left = f.credits; assert.ok(!U.buyModule(f, 'heavy') && !U.buyModule(f, 'fortress')); assert.equal(f.credits, left); assert.equal(left, 15000);
+test('barrier tiers: each blocks more, Fortress for the same energy as Heavy, one on a ship, and only so many to own', () => {
+  const up = (...modules) => U.upgrade(stats.paladin, { modules }), ids = ['barrier', 'heavy', 'fortress']; assert.deepEqual(ids.map(m => [up(m).barrier.block, up(m).barrier.en, up(m).barrier.tier]), [[1000, 15, 1], [2000, 35, 2], [3000, 35, 3]]);
+  assert.deepEqual(up('heavy', 'fortress', 'kit').modules, ['heavy', 'kit']); assert.equal(up('heavy', 'fortress').barrier.block, 2000); assert.deepEqual(ids.map(m => R.own(stats.paladin, { modules: [m] }, true).barrier.block), [600, 1200, 1800]);
+  const f = garage({ credits: 30000 }); assert.ok(U.buyModule(f, 'heavy') && U.buyModule(f, 'heavy') && U.buyModule(f, 'fortress')); const left = f.credits; assert.ok(!U.buyModule(f, 'heavy') && !U.buyModule(f, 'fortress')); assert.equal(f.credits, left); assert.equal(left, 16000);
   assert.ok(U.fit(f, 'paladin', 0, 'heavy')); assert.ok(!U.fit(f, 'paladin', 1, 'fortress')); assert.ok(U.fit(f, 'paladin', 0, 'fortress')); assert.equal(U.spare(f, 'heavy'), 2); assert.equal(U.spare(f, 'fortress'), 0);
 });
 test('every battle gives a module that any ship can use', () => { for (const id of ids) { const m = U.MODULES[read(`levels/${id}.json`).module]; assert.ok(m && !m.only, id); } });
