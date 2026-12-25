@@ -36,7 +36,7 @@ button.main:not(:disabled){background:var(--acc);border-color:var(--acc);color:#
 #call{position:absolute;left:0;right:0;bottom:44px;text-align:center;margin:0;font:700 24px "Chakra Petch",sans-serif}#duel>small{position:absolute;left:0;right:0;bottom:18px;text-align:center;color:var(--mute)}
 /* the hull just lost stays red on the bar for a moment, then drains */
 .side .bar{position:relative}.side .bar i{position:absolute;top:0;left:0}.side#dr .bar i{left:auto;right:0}.side .bar .lag{background:#ff4238;transition:width .6s .55s}
-.pop.big{font-size:60px;transform:translate(-50%,-50%);animation:struck 1.3s cubic-bezier(.2,.9,.3,1) forwards;white-space:nowrap}.pop.big.crit{font-size:76px}
+.pop.held{color:#a9dcff;white-space:nowrap}.pop.big{font-size:60px;transform:translate(-50%,-50%);animation:struck 1.3s cubic-bezier(.2,.9,.3,1) forwards;white-space:nowrap}.pop.big.crit{font-size:76px}
 @keyframes struck{0%{transform:translate(-50%,-50%) scale(1.5);opacity:0}12%{transform:translate(-50%,-50%) scale(1);opacity:1}75%{transform:translate(-50%,-75%);opacity:1}to{transform:translate(-50%,-95%);opacity:0}}
 /* Front page: the first screen shows the fleet in 3D, in the empty box .berth (showcase.js keeps the ships inside it) */
 #start{position:fixed;inset:0;overflow:auto}#start h2{font-size:22px;margin:36px 0 10px}#start h2:focus{outline:none}

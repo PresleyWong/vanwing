@@ -67,6 +67,8 @@ export class Synth {
   hit(size, side, crit) { const p = pitch(size); this.dip(crit ? .4 : .55, .35); this.voice({ wave: 'triangle', cut: 380, f: [104 * p, 34], dur: crit ? .7 : .45, vol: crit ? .6 : .42, side }); this.voice({ noise: 'lowpass', f: [2800 * p, 160], dur: crit ? .6 : .38, vol: crit ? 1.12 : .8, side }); this.voice({ f: [170 * p, 42], dur: .35, vol: .72, side }); for (const f of [311, 467, 743]) this.voice({ wave: 'triangle', f: [f * p], dur: crit ? .5 : .22, vol: crit ? .128 : .072, side }); }
   ram(size, side) { const p = pitch(size); this.voice({ noise: 'lowpass', f: [300 * p, 1500 * p], rise: .4, dur: .2, vol: .6, side }); this.voice({ wave: 'sawtooth', cut: 900, f: [70 * p, 210 * p], rise: .4, dur: .15, vol: .2, side }); }
   mine() { this.notes([392, 311], .09, { wave: 'square', cut: 1300, dur: .12, vol: .15 }); this.voice({ noise: 'lowpass', f: [900, 200], dur: .2, vol: .3 }); }
+  // A shot stopped by an energy barrier: a glassy ring over a soft thud
+  block(size, side) { const p = pitch(size); this.dip(.65, .35); this.voice({ f: [150 * p, 60], dur: .28, vol: .5, side }); this.voice({ noise: 'bandpass', q: 1.6, f: [3200, 900], dur: .3, vol: .5, side }); for (const f of [622, 933, 1397]) this.voice({ wave: 'triangle', f: [f * p, f * p * .94], dur: .55, vol: .11, side }); }
   miss(size, side) { this.voice({ noise: 'bandpass', q: 1.6, f: [500, 2600], rise: .16, dur: .34, vol: .714, side }); }
   // A crack, a deep body that small speakers can still play, a sinking low note, and a rumble with crackling behind it. vol below .5 is one of the small blasts before the last
   explode(size, side = 0, vol = 1) {

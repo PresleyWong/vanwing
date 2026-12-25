@@ -7,7 +7,7 @@ import { play, hush } from './sound.js';
 import { V, space, shell, missile, flash, impact } from './effects.js';
 import { fireball, debris, ray } from './blast.js';
 import { burn, dress, split } from './hull.js';
-import { Shield, chips } from './shield.js';
+import { Shield, chips, TIERS } from './shield.js';
 import { SKY as SKY_OF, weather } from './weather.js';
 import { daylight, relight, skyline } from './city.js';
 import { SKIES, vista } from './wilds.js';
@@ -118,18 +118,22 @@ export class Duel {
     }
     await this.wait(brief ? .2 : .45); if (this.skip) return;
     // the target, seen from in front
-    s.thrust = .5; const p = t.position, r = t.info.radius, [wide, high, long] = t.info.size, home = p.clone(), roll = t.rotation.x; const far = e.barred ? 1.2 : 1; this.dolly(t, dir, [-1.25, .42, 2.35].map(n => n * far), [-.85, .3, 2.05].map(n => n * far), [-.12, .02, 0], [-.05, 0, 0], 1.5); await this.wait(brief ? .06 : .16);
+    s.thrust = .5; const p = t.position, r = t.info.radius, [wide, high, long] = t.info.size, home = p.clone(), roll = t.rotation.x; const held = !!e.barred, far = held || e.broke ? 1.2 * (TIERS[T.u.barrier?.tier - 1] ?? TIERS[0]).layers.at(-1)[0] : 1;   // held: an energy barrier stops the shot. broke: it is too strong for the barrier
+     this.dolly(t, dir, [-1.25, .42, 2.35].map(n => n * far), [-.85, .3, 2.05].map(n => n * far), [-.12, .02, 0], [-.05, 0, 0], 1.5); await this.wait(brief ? .06 : .16);
     if (!e.hit || e.stance === 'evade') { t.thrust = 1; this.wait(.5, k => { p.y = home.y + r * (e.hit ? .1 : .24) * ease(k); p.z = home.z - (e.hit ? 0 : r * 1.1) * ease(k); t.rotation.x = roll + ease(k) * .5; }); }
     // where it is hit: each spot moves onto the side of the hull that the camera sees
     const spots = Array.from({ length: Math.max(2, Math.min(5, guns.length)) }, () => V(home.x - dir * r * (.15 + Math.random() * .5), home.y + (Math.random() - .5) * high * .4, (Math.random() - .5) * wide * .3)), cast = new THREE.Raycaster(); t.updateMatrixWorld(true);
     for (const q of spots) for (const near of [1, .6, .25, 0]) { cast.set(V(home.x + (q.x - home.x) * near, home.y + (q.y - home.y) * near, r * 3), V(0, 0, -1)); const on = cast.intersectObject(t.body, true)[0]; if (on) { q.copy(on.point); q.z += r * .03; break; } }
-    const wait = (s, f) => this.wait(s, f), guard = e.barred && new Shield(t, this.scene === this.worlds.space ? 1 : 1.25); if (guard) { (this.guards ??= []).push(guard); guard.rise(guard.at(V(-dir * .72, .16, .68)), wait); }   // an energy barrier shows as a shield, and the shots come from our side, through the part of it that we see
+    const wait = (s, f) => this.wait(s, f), guard = (held || e.broke) && new Shield(t, this.scene === this.worlds.space ? 1 : 1.25, T.u.barrier?.tier); if (guard) { (this.guards ??= []).push(guard); guard.rise(guard.at(V(-dir * .72, .16, .68)), wait); if (held) spots.forEach((q, i) => q.copy(guard.at(V(-dir * .72, .16 + (i / (spots.length - 1) - .5) * .3, .68 + i % 2 * .1)))); }   // an energy barrier shows as a shield. The shots come from our side, and end on it if it holds
     const cost = Math.min(1, e.dmg / T.u.maxHp * 1.6 + (e.crit ? .25 : 0) + (e.dead ? .3 : 0));
     spots.forEach((to, i) => { const from = to.clone().add(guard ? V(-dir * 320, 24, 70) : V(-dir * 320, 0, -170)), end = e.hit ? to : to.clone().add(V(dir * 420, 0, 0)), time = e.hit ? .3 : .6; if (w.kind === 'beam') { if (!i) ray(fx, from, end, big * .8, color, .7); } else if (w.kind === 'missile') missile(fx, from, end, big * .7, color, time + .15, V(0, 30, i % 2 ? 20 : -20)); else shell(fx, from, end, big * .75, color, time); });
     await this.wait(w.kind === 'beam' ? .12 : w.kind === 'missile' ? .4 : .28); if (this.skip) return;
-    if (!e.hit) { play('miss', r, dir * .3); this.hud.damage(T.u, e, this.on2d(home, r)); }
+    if (held) {
+      flash(fx, guard.point, r * .3, 0xffffff, .16); flash(fx, guard.point, r * .55, guard.tint, .4); this.lamp(guard.point.clone().add(V(-dir * r * .1, r * .1, r * .3)), guard.tint, r * r * 1.1, .8); this.jolt(.8); play('block', r, dir * .3); this.hud.damage(T.u, e, this.on2d(guard.point, r));
+      guard.flare(wait, brief ? .6 : 1.3);
+    } else if (!e.hit) { play('miss', r, dir * .3); this.hud.damage(T.u, e, this.on2d(home, r)); }
     else {
-      if (guard) { flash(fx, guard.point, r * .4, 0x58b8ff, .35); if (e.dead) guard.burst(fx, wait, .9, this.puffs(46)); else guard.flare(wait, brief ? .6 : 1.3); }
+      if (guard) guard.burst(fx, wait, .9, this.puffs(46));
       t.look.hurt(e.hp / T.u.maxHp); spots.forEach((q, i) => tween(i * .045).then(() => { if (this.skip) return; impact(fx, q, V(-dir * .55, .6, .4), r * .42, i % 2 ? 0xffb060 : color, cost); if (cost > .3) fireball(fx, q, r * .16 * (.6 + cost), { n: this.puffs(9), seconds: 1.1, smoke: .35 }); }));
       this.lamp(spots[0].clone().add(V(-dir * r * .2, r * .2, r * .35)), 0xffa860, r * r * 1.5 * cost, .9); this.jolt(1 + 2.4 * cost); play('hit', r, dir * .3, e.crit); this.hud.damage(T.u, e, this.on2d(spots[0], r)); this.wait(.4, k => { p.x = home.x + dir * r * .12 * Math.sin(k * Math.PI); });
       if (!brief) { this.pace = .12; await this.wait(.02); this.pace = 1; }   // the blow holds for a moment

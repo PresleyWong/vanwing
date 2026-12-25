@@ -14,7 +14,8 @@ export const TRACKS = {   // what level n does to a copy of the ship's stats
 export const SLOTS = { fighter: 2, corvette: 3, frigate: 4, capital: 4 };   // module slots by ship class
 export const room = stats => SLOTS[stats.class];
 const light = s => s.class === 'fighter' || s.class === 'corvette', surer = (s, n) => { for (const w of s.weapons) w.hit += n; };
-export const MODULES = {   // price in credits. A ship can hold one of each kind; `only` limits which ships can use it. One without a price is not for sale: `from` says how to get it
+const barrier = (tier, name, block, en) => s => { s.barrier = { block, en, tier, name }; };   // tier sets the look of its shield (shield.js)
+export const MODULES = {   // price in credits. A ship can hold one of each kind; `only` limits which ships can use it. One without a price is not for sale: `from` says how to get it. `limit` is the most the player can own, and a ship can hold only one of a `group`
   kit: { name: 'Repair kit', price: 1500, says: 'Restores 8% hull at the start of each turn', add: s => { s.regen = .08; } },
   scope: { name: 'Long scope', price: 3000, says: '+1 range for weapons that reach 2 tiles or more', add: s => { for (const w of s.weapons) if (w.range[1] > 1) w.range[1] += 1; } },
   booster: { name: 'Booster', price: 1500, says: '+1 movement', add: s => { s.move += 1; } },
@@ -26,7 +27,9 @@ export const MODULES = {   // price in credits. A ship can hold one of each kind
   targeting: { name: 'Targeting computer', price: 2000, says: '+10% to hit and +5% critical', add: s => { s.aim += 10; } },
   thrusters: { name: 'Side thrusters', price: 1500, says: '+10 evade. Fighters and corvettes only', only: light, add: s => { s.evade += 10; } },
   afterburner: { name: 'Afterburner', price: 2500, says: '+2 movement, but −100 armor. Fighters and corvettes only', only: light, add: s => { s.move += 2; s.armor = Math.max(0, s.armor - 100); } },
-  barrier: { name: 'Energy barrier', price: 2000, says: 'Every hit does 200 less damage and costs 10 energy', add: s => { s.barrier = { cut: 200, en: 10 }; } },
+  barrier: { name: 'Energy barrier', price: 2000, says: 'Blocks a hit of up to 1,000 damage completely for 20 energy (600 on Easy, where enemies hit less hard). A stronger hit breaks through', group: 'barrier', add: barrier(1, 'Energy barrier', 1000, 20) },
+  heavy: { name: 'Heavy barrier', price: 4000, says: 'Blocks a hit of up to 2,000 damage completely for 40 energy (1,200 on Easy). One barrier per ship. You can own 2', group: 'barrier', limit: 2, add: barrier(2, 'Heavy barrier', 2000, 40) },
+  fortress: { name: 'Fortress barrier', price: 7000, says: 'Blocks a hit of up to 4,000 damage completely for 80 energy (2,400 on Easy). One barrier per ship. You can own 1', group: 'barrier', limit: 1, add: barrier(3, 'Fortress barrier', 4000, 80) },
   composite: { name: 'Composite armor', price: 2000, says: '+10% hull and +60 armor', add: s => { s.hp = Math.round(s.hp * 1.1 / 10) * 10; s.armor += 60; } },
   solar: { name: 'Solar panel', price: 800, says: '+20 energy at the start of each turn', add: s => { s.charge = 20; } },
   adapter: { name: 'Terrain adapter', price: 2500, says: 'Grade A in both space and air', add: s => { s.grades = { space: 'A', air: 'A' }; } },
@@ -34,13 +37,14 @@ export const MODULES = {   // price in credits. A ship can hold one of each kind
   ace: { name: 'Ace core', from: 'Won in the last battle, The Quiet', says: '+1 movement, +10% to hit and +10 evade', add: s => { s.move += 1; surer(s, 10); s.evade += 10; } },
 };
 export const fits = (m, stats) => MODULES[m].only?.(stats) ?? true;
+export const rival = (list, m) => MODULES[m].group ? list.find(x => x && x !== m && MODULES[x]?.group === MODULES[m].group) : undefined;   // a module that can't be on the same ship as m
 const clamp = n => Math.min(MAX, Math.max(0, Math.floor(n) || 0));
 export const levelOf = (fleet, ship, track) => clamp(fleet.levels[ship]?.[track]);
 export const totalOf = (fleet, ship) => Object.keys(TRACKS).reduce((n, t) => n + levelOf(fleet, ship, t), 0);
 // levels may also hold modules: ['scope'], as loadout() gives them
 export function upgrade(stats, levels = {}) {
   const s = structuredClone(stats); for (const t in TRACKS) TRACKS[t].add(s, clamp(levels?.[t]));
-  const fitted = [...new Set(levels?.modules ?? [])].filter(m => MODULES[m] && fits(m, stats)).slice(0, room(stats)); for (const m of fitted) MODULES[m].add(s); if (fitted.length) s.modules = fitted; return s;
+  const fitted = [...new Set(levels?.modules ?? [])].filter(m => MODULES[m] && fits(m, stats)).filter((m, i, all) => !rival(all.slice(0, i), m)).slice(0, room(stats)); for (const m of fitted) MODULES[m].add(s); if (fitted.length) s.modules = fitted; return s;
 }
 export const price = (fleet, ship, track) => COST[levelOf(fleet, ship, track)] ?? null;   // null at the top level
 export function buy(fleet, ship, track) {
@@ -54,9 +58,12 @@ export const slotsOf = (fleet, ship, size = 0) => Array.from({ length: Math.max(
 export const holders = (fleet, m) => Object.keys(fleet.fit).filter(s => fleet.fit[s].includes(m));   // ships that carry one
 export const spare = (fleet, m) => (fleet.modules[m] ?? 0) - holders(fleet, m).length;
 export const gain = (fleet, m) => { fleet.modules[m] = (fleet.modules[m] ?? 0) + 1; };
-export function buyModule(fleet, m) { if (!MODULES[m].price || MODULES[m].price > fleet.credits) return false; fleet.credits -= MODULES[m].price; gain(fleet, m); return true; }
+export const full = (fleet, m) => (fleet.modules[m] ?? 0) >= (MODULES[m].limit ?? Infinity);   // the player owns as many as allowed
+export function buyModule(fleet, m) { if (!MODULES[m].price || full(fleet, m) || MODULES[m].price > fleet.credits) return false; fleet.credits -= MODULES[m].price; gain(fleet, m); return true; }
+// A spare module sells for its full price, also one that was won. One without a price can't be sold
+export function sellModule(fleet, m) { if (!MODULES[m].price || spare(fleet, m) < 1) return false; fleet.credits += MODULES[m].price; fleet.modules[m]--; return true; }
 // Put a spare module in a slot, or null to empty it. What was there becomes spare
-export function fit(fleet, ship, slot, m) { const now = slotsOf(fleet, ship, slot + 1); if (m && (now.includes(m) || spare(fleet, m) < 1)) return false; now[slot] = m; fleet.fit[ship] = now; return true; }
+export function fit(fleet, ship, slot, m) { const now = slotsOf(fleet, ship, slot + 1); if (m && (now.includes(m) || rival(now.filter((_, i) => i !== slot), m) || spare(fleet, m) < 1)) return false; now[slot] = m; fleet.fit[ship] = now; return true; }
 export function unfit(fleet, ship, m) { fleet.fit[ship] = slotsOf(fleet, ship).map(x => x === m ? null : x); }
 // Ships the player no longer commands (taken out of the game, or gone over to the enemy): ships lists those that stay. The credits spent on their upgrades come back, and their modules are free again. True if there was anything to do
 export function retire(fleet, ships) {

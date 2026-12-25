@@ -26,6 +26,8 @@ export function foe(stats, easy) {
 export function statsOf(stats, ship, form) { const { forms, ...s } = stats[ship]; if (form && !forms?.[form]) throw new Error(`${ship} has no form "${form}"`); return form ? { ...s, ...forms[form] } : s; }
 
 // fleet holds the upgrades of the player's ships, as { ship: { hull: 1, modules: ['scope'] } }. The battle keeps its own copy
+// A ship of the player with its upgrades and modules. Enemies hit less hard on Easy, so an energy barrier stops less there, or hardly any hit would come through
+export function own(stats, levels, easy) { const s = upgrade(stats, levels); if (easy && s.barrier) s.barrier.block = Math.round(s.barrier.block * EASY.power / 10) * 10; return s; }
 export function createBattle(id, level, stats, names, seed = Date.now() % 1e9, fleet = {}) {
   const base = level.base ? { tiles: level.map.flatMap((row, r) => [...row].flatMap((ch, c) => ch === 'm' ? [[c, r]] : [])), hp: level.base, maxHp: level.base } : null; if (base && !base.tiles.length) throw new Error(`${id}: the base has no tiles`);
   const works = {}; level.map.forEach((row, r) => [...row].forEach((ch, c) => { const kind = { n: 'generator', t: 'turret' }[ch]; if (!kind) return; const w = WORKS[kind], hp = Math.round(w.hp * (level.easy ? EASY.hull : 1) / 10) * 10; works[key(c, r)] = { kind, hp, maxHp: hp, ...(w.power && { power: Math.round(w.power * (level.easy ? EASY.power : 1) / 10) * 10 }) }; }));
@@ -33,7 +35,7 @@ export function createBattle(id, level, stats, names, seed = Date.now() % 1e9, f
   const terrain = {}, units = [], mines = {}, count = {}, many = (team, ship) => [...level[team], ...(team === 'enemy' ? level.ambush ?? [] : [])].filter(p => p.ship === ship).length > 1 || level[team].some(p => stats[p.ship]?.launches?.ship === ship), types = {};
   level.map.forEach((row, r) => [...row].forEach((ch, c) => { if (!TILES[ch]) throw new Error(`${id}: unknown tile "${ch}" at ${c},${r}`); if (ch !== '.') terrain[key(c, r)] = TILES[ch]; }));
   for (const team of ['player', 'enemy']) for (const p of level[team]) {
-    const [c, r] = p.at; if (!stats[p.ship]) throw new Error(`${id}: no stats for "${p.ship}"`); const s = team === 'player' ? upgrade(stats[p.ship], fleet[p.ship]) : foe(statsOf(stats, p.ship, p.form), level.easy);
+    const [c, r] = p.at; if (!stats[p.ship]) throw new Error(`${id}: no stats for "${p.ship}"`); const s = team === 'player' ? own(stats[p.ship], fleet[p.ship], level.easy) : foe(statsOf(stats, p.ship, p.form), level.easy);
     if (terrain[key(c, r)] === 'rock' || r >= level.map.length || c >= level.map[0].length || units.some(u => u.c === c && u.r === r)) throw new Error(`${id}: ${p.ship} cannot start at ${c},${r}`);
     units.push({ ...structuredClone(s), id: units.length, ship: p.ship, ...(p.form && { form: p.form }), name: (names[p.ship] ?? stats[p.ship].name) + (many(team, p.ship) ? ' ' + (count[team + p.ship] = (count[team + p.ship] ?? 0) + 1) : ''), team, c, r, dir: ahead(team), maxHp: s.hp, maxEn: s.en, hold: !!p.hold, guard: p.guard ?? null, moved: false, done: false });
   }
@@ -247,24 +249,28 @@ export const helper = (b, a, from = a) => alive(b, a.team).find(u => u.aura && u
 // Fuel tanks hide a ship a little, but a shot that misses it there blows them up. Like a mine, that never destroys a ship
 export const blastRisk = (b, t) => b.terrain[key(t.c, t.r)] === 'fuel' ? Math.max(0, Math.min(spared(t, FUEL_BLAST), t.hp - 10)) : 0;
 
-// An energy barrier takes some of the damage of every hit as long as its ship has the energy for it
+// An energy barrier stops a hit of up to `block` damage completely, for energy. A stronger one breaks through with all its damage and costs no energy.
+// Guarding halves the damage first, so it helps the barrier; a critical hit may be too strong for it
 export const barred = t => !!t.barrier && t.en >= t.barrier.en;
+const critical = n => Math.round(n * 1.5 / 10) * 10;
 export function forecast(b, a, w, t, stance = 'counter', from = a) {
   const m = match(w, t);
   let hit = 75 + a.aim + w.hit - t.evade - 3 * (dist(from, t) - 1) + m.hit - cover(b, w, t, from) + steady(b, a, from) + height(b, from) + (helper(b, a, from)?.aura ?? 0) + gradeEdge(b, a, t);
   hit = Math.min(100, Math.max(10, hit)); if (stance === 'evade') hit = Math.max(5, Math.round(hit / 2));
-  let dmg = Math.max(w.power * .1, (w.power - t.armor) * m.dmg * (hunts(a, t) ? HUNT : 1) * plate(from, t) * (t.open ? HANGAR : 1) * (fielded(b, t)?.field.cut ?? 1) - (barred(t) ? t.barrier.cut : 0)); if (stance === 'guard') dmg /= 2;
-  return { hit, dmg: Math.round(dmg / 10) * 10, crit: 5 + Math.max(0, Math.round(a.aim / 2)) };
+  let dmg = Math.max(w.power * .1, (w.power - t.armor) * m.dmg * (hunts(a, t) ? HUNT : 1) * plate(from, t) * (t.open ? HANGAR : 1) * (fielded(b, t)?.field.cut ?? 1));
+  if (stance === 'guard') dmg /= 2; const full = Math.round(dmg / 10) * 10, crit = critical(full), stops = n => barred(t) && n <= t.barrier.block, blocked = stops(full);
+  // full: the damage without a barrier. most: what a critical hit does. gain: what the shot is worth to a computer player, because it also wears the barrier down
+  return { hit, dmg: blocked ? 0 : full, crit: 5 + Math.max(0, Math.round(a.aim / 2)), full, most: stops(crit) ? 0 : crit, gain: blocked ? full * .25 : full, blocked };
 }
-const worth = (b, a, w, t, from) => { const f = forecast(b, a, w, t, 'counter', from); return f.hit / 100 * Math.min(f.dmg, t.hp); };
+const worth = (b, a, w, t, from) => { const f = forecast(b, a, w, t, 'counter', from); return f.hit / 100 * Math.min(f.gain, t.hp); };
 export const counterWeapon = (b, t, a, from = a) => t.weapons.filter(w => !blocked(t, w, false) && !jammed(b, w, t) && inRange(t, w, from)).sort((x, y) => worth(b, t, y, a) - worth(b, t, x, a))[0] ?? null;
 
 // One attack and, if the target lives and chose to, its counter. With 'cover' a defender takes the hit instead, guarding,
 // and nobody counters. Returns what happened, in order.
 export function attack(b, a, w, t, stance = 'counter') {
   const log = [], shoot = (from, weapon, to, how) => {
-    const f = forecast(b, from, weapon, to, how), hit = roll(b) < f.hit, crit = hit && roll(b) < f.crit, dmg = hit ? Math.round(f.dmg * (crit ? 1.5 : 1) / 10) * 10 : 0;
-    from.en -= weapon.en; from.dir = toward(from, to); to.hp = Math.max(0, to.hp - dmg); log.push({ from: from.id, to: to.id, weapon, stance: how, hit, crit, dmg, hp: to.hp, dead: to.hp === 0 }); if (hit && barred(to)) { to.en -= to.barrier.en; log.at(-1).barred = to.barrier.en; } if (hit && weapon.drain && to.hp) { const lost = Math.min(to.en, weapon.drain); to.en -= lost; log.at(-1).drain = lost; }   // some weapons also take energy
+    const f = forecast(b, from, weapon, to, how), hit = roll(b) < f.hit, crit = hit && roll(b) < f.crit, dmg = !hit ? 0 : crit ? f.most : f.dmg, up = hit && barred(to), stopped = up && !dmg;
+    from.en -= weapon.en; from.dir = toward(from, to); to.hp = Math.max(0, to.hp - dmg); log.push({ from: from.id, to: to.id, weapon, stance: how, hit, crit, dmg, hp: to.hp, dead: to.hp === 0 }); if (stopped) { to.en -= to.barrier.en; log.at(-1).barred = to.barrier.en; } else if (up) log.at(-1).broke = true; if (hit && !stopped && weapon.drain && to.hp) { const lost = Math.min(to.en, weapon.drain); to.en -= lost; log.at(-1).drain = lost; }   // some weapons also take energy
     if (!hit && amongBuildings(b, to)) { b.harm++; b.fires[key(to.c, to.r)] = true; log.at(-1).harm = true; }
     if (!hit && b.panes && b.terrain[key(to.c, to.r)] === 'window') { b.terrain[key(to.c, to.r)] = 'breach'; log.at(-1).pane = key(to.c, to.r); }
     if (!hit && b.terrain[key(to.c, to.r)] === 'fuel') { const hurt = blastRisk(b, to); to.hp -= hurt; b.terrain[key(to.c, to.r)] = 'burnt'; b.fires[key(to.c, to.r)] = true; log.at(-1).blast = hurt; }
@@ -311,6 +317,7 @@ export function stanceFor(b, t, a, w) {
     const g = forecast(b, a, w, d, 'guard'), share = (x, u) => x.hit / 100 * Math.min(x.dmg, u.hp) / u.hp;
     if (g.dmg < d.hp && (f.dmg >= t.hp || share(f, t) * (t.ship === vital(b, t.team) ? 2 : 1) > share(g, d) * 1.8)) return 'cover';
   }
+  if (barred(t) && !f.blocked && !counterWeapon(b, t, a) && forecast(b, a, w, t, 'guard').blocked) return 'guard';   // nothing to lose by it, and the barrier holds
   if (f.dmg < t.hp) return 'counter';
   return f.dmg / 2 < t.hp ? 'guard' : 'evade';
 }
@@ -342,7 +349,7 @@ export function plan(b, u) {
     if (b.base && u.team === 'enemy' && baseInRange(b, w, at)) { const score = baseDamage(w) * .8 + (baseDamage(w) >= b.base.hp ? 5000 : 0) - w.en * 4 - at.cost * 5 + (SLOW[b.terrain[key(at.c, at.r)]] ? 120 : 0); if (!best || score > best.score) best = { score, to: at, weapon: w, base: true }; }
     for (const t of foes(b, u)) {
       if (!inRange(at, w, t)) continue;
-      const f = forecast(b, u, w, t, 'counter', at), deal = f.hit / 100 * Math.min(f.dmg, t.hp) + (1 - f.hit / 100) * blastRisk(b, t), back = counterWeapon(b, t, u, at), hurt = back ? forecast(b, t, back, { ...u, c: at.c, r: at.r }) : null;
+      const f = forecast(b, u, w, t, 'counter', at), deal = f.hit / 100 * Math.min(f.gain, t.hp) + (1 - f.hit / 100) * blastRisk(b, t), back = counterWeapon(b, t, u, at), hurt = back ? forecast(b, t, back, { ...u, c: at.c, r: at.r }) : null;
       let score = deal + (f.dmg >= t.hp ? 900 * f.hit / 100 : 0) - (hurt ? hurt.hit / 100 * hurt.dmg * .35 : 0) - w.en * 4 - at.cost * 5;
       if (SLOW[b.terrain[key(at.c, at.r)]]) score += b.terrain[key(at.c, at.r)] === 'fuel' ? -150 : b.terrain[key(at.c, at.r)] === 'vent' ? -400 : 120; if (scorched(b, u, at)) score -= 400; if (exposed(b, at)) score -= 300; score -= drafty(b, u, at); if (b.panes && u.team === 'player') { if (b.terrain[key(at.c, at.r)] === 'window') score -= 200; if (b.terrain[key(t.c, t.r)] === 'window') score -= (1 - f.hit / 100) * 900; } if (t.ship === vital(b, t.team)) score += 250; score -= (u.mineproof ? 0 : mineFor(b, u, at.c, at.r)?.power ?? 0) * .7;
       if (coverers(b, t).length) score *= .85; if (u.role === 'defender') score += 60 * alive(b, u.team).filter(x => x !== u && dist(x, at) === 1).length; if (u.aura) score += 60 * alive(b, u.team).filter(x => x !== u && dist(x, at) <= AURA_RANGE).length;
