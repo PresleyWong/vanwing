@@ -55,7 +55,8 @@ const levels = await Promise.all((await json('levels/index.json')).map(async id 
 const retired = [{ id: 'picket-line', reward: 1500, module: 'booster' }, { id: 'hammer-and-anvil', reward: 2500, module: 'scope' }], paid = [...levels, ...retired];   // battles taken out of the game: what they earned stays
 { const s = JSON.stringify(store.get('save')); if (s.includes('"Lancer')) store.set('save', JSON.parse(s.replaceAll('"Lancer', '"Brionac'))); }   // renamed; a saved battle keeps the names it started with
 { const s = store.get('save'); if (s && (!levels.some(l => l.id === s.id) || s.units.some(u => !stats[u.ship] || (u.team === 'player') !== crew.includes(u.ship)))) store.set('save', null); }   // a battle or a ship in it was taken out of the game, or changed sides
-{ const s = store.get('save'), l = s && levels.find(x => x.id === s.id), crowd = list => list.map(x => x.ship + (x.form ?? '')).sort().join(); if (l && crowd([...s.units.filter(u => u.team === 'enemy' && !u.launched), ...s.hidden ?? []]) !== crowd([...l.enemy, ...l.ambush ?? []])) store.set('save', null); }   // the enemies on its map have changed since
+{ const s = store.get('save'), l = s && levels.find(x => x.id === s.id), crowd = list => list.map(x => x.ship + (x.form ?? '')).sort().join(); if (l && crowd([...s.units.filter(u => u.team === 'enemy' && !u.launched), ...s.hidden ?? []]) !== crowd([...l.enemy, ...l.ambush ?? []])) store.set('save', null);   // the enemies on its map have changed since
+  else if (s && s.units.some(u => u.weapons.map(w => w.name + w.kind).join() !== R.statsOf(stats, u.ship, u.form).weapons.map(w => w.name + w.kind).join())) store.set('save', null); }   // or a ship has other weapons now
 const fleet = store.get('fleet') ?? { credits: paid.reduce((n, l) => n + ((store.get('won') ?? []).includes(l.id) ? l.reward : 0), 0), levels: {} };
 if (!fleet.modules) { fleet.modules = {}; fleet.fit = {}; for (const l of paid) if ((store.get('won') ?? []).includes(l.id)) U.gain(fleet, l.module); }   // the same for modules
 if (!fleet.modules.ace && (store.get('won') ?? []).includes('the-quiet')) { U.gain(fleet, 'ace'); store.set('fleet', fleet); }   // the last battle gave another module before
@@ -93,7 +94,7 @@ function call(u) {
 
 // ---------- Panel ----------
 const gauge = (name, now, max, energy) => { const i = el('i'); level(i, now / max); if (energy) i.className = 'en'; return el('div', { className: 'gauge' }, el('span', { textContent: name }), el('div', { className: 'bar' }, i), el('b', { textContent: `${num(now)} / ${num(max)}` })); };
-const CLASS = { fighter: 'Fighter', corvette: 'Corvette', frigate: 'Frigate', capital: 'Capital ship' }, MANY = { fighter: 'fighters', corvette: 'corvettes', frigate: 'frigates', capital: 'capital ships' }, KIND = { shell: 'Gun', beam: 'Beam', missile: 'Missile', ram: 'Ram' };
+const CLASS = { fighter: 'Fighter', corvette: 'Corvette', frigate: 'Frigate', capital: 'Capital ship' }, MANY = { fighter: 'fighters', corvette: 'corvettes', frigate: 'frigates', capital: 'capital ships' }, KIND = { shell: 'Gun', beam: 'Beam', missile: 'Missile' };
 const ROLE = { striker: 'Striker', defender: 'Defender', bombard: 'Bombard', support: 'Support' };
 const ICON = { striker: 'm4 3 4 5-4 5m5-10 4 5-4 5', defender: 'M2.500 2.500h11v5c0 3.500-3 5.500-5.500 6.500-2.500-1-5.500-3-5.500-6.500z', bombard: 'M8 1v4m0 6v4M1 8h4m6 0h4M8 7.900v.2', support: 'M8 3v10M3 8h10' };
 function roleIcon(role) { const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'), p = document.createElementNS('http://www.w3.org/2000/svg', 'path'); s.setAttribute('viewBox', '0 0 16 16'); s.setAttribute('class', 'icon'); s.setAttribute('aria-hidden', 'true'); p.setAttribute('d', ICON[role]); s.append(p); return s; }

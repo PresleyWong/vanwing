@@ -205,13 +205,13 @@ export class BattleMap {
   async fire(e, from, to) {   // the short version of an attack, played on the map
     const s = this.ships.get(from.id), t = this.ships.get(to.id); await this.face(from, to);
     const color = s.ship.info.glow, aim = t.g.position.clone().setY(t.y); if (!e.hit) aim.add(V(5, 2, 0)); const kind = e.weapon.kind;
-    if (kind === 'ram') { const home = s.g.position.clone(), go = t.g.position.clone().sub(home).multiplyScalar(.5); play('ram', s.ship.info.radius); await tween(.45, k => { s.g.position.copy(home).addScaledVector(go, k * k); }); tween(.35, k => { s.g.position.copy(home).addScaledVector(go, 1 - ease(k)); }); } else await this.volley(s, e.weapon, aim);
+    await this.volley(s, e.weapon, aim);
     if (e.hit) play('hit', t.ship.info.radius, 0, e.crit); else play('miss', t.ship.info.radius); if (e.hit) await flash(this.scene, aim, e.crit ? 5 : 3.4, color, .25);
   }
   async burn(u) { play('explode', 9, 0, .5); await explode(this.scene, this.at(u.c, u.r).add(V(3.3, 4, -3.3)), 2.2, 0xffa050); }
   // An enemy fires on the base. at is the base tile it hits
   async strike(u, w, c, r) {
-    const s = this.ships.get(u.id), aim = this.at(c, r, 2.5); await this.face(u, { c, r }); if (w.kind === 'ram') { const home = s.g.position.clone(), go = this.at(c, r).sub(home).multiplyScalar(.45); play('ram', s.ship.info.radius); await tween(.45, k => { s.g.position.copy(home).addScaledVector(go, k * k); }); tween(.35, k => { s.g.position.copy(home).addScaledVector(go, 1 - ease(k)); }); } else await this.volley(s, w, aim);
+    const s = this.ships.get(u.id), aim = this.at(c, r, 2.5); await this.face(u, { c, r }); await this.volley(s, w, aim);
     play('hit', 20); await flash(this.scene, aim, 5, 0xffa050, .3);
   }
   // A fortress: its parts go dark when they are destroyed, turrets follow the nearest of your ships, and cables of light run

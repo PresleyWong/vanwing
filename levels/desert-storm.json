@@ -1,6 +1,6 @@
 {
  "name": "Storm over the dunes",
- "brief": "The Raiders have mined the desert around an oasis and are waiting for you behind sandstorms. Beams scatter in the sand, so bring guns and missiles.",
+ "brief": "The Raiders have mined the desert around an oasis and are waiting for you behind sandstorms, with Andromeda, patched up since the Den, to launch Scythes. Beams scatter in the sand, so bring guns and missiles.",
  "goal": "Destroy every Raider",
  "limits": "You lose if all your ships are destroyed",
  "place": "desert",
@@ -24,12 +24,12 @@
  "starts": [[6, 9], [8, 10], [4, 10], [8, 9], [4, 9], [6, 10], [5, 10], [7, 10], [5, 9], [7, 9]],
  "enemy": [
   {"ship": "talon", "at": [6, 0]},
-  {"ship": "shrike", "at": [6, 1], "guard": "poseidon"},
+  {"ship": "shrike", "at": [6, 1], "guard": "andromeda"},
   {"ship": "shrike", "at": [3, 3]},
   {"ship": "siren", "at": [8, 3]},
   {"ship": "shrike", "at": [6, 2]},
   {"ship": "vulture", "at": [1, 2]},
-  {"ship": "poseidon", "at": [4, 1]},
+  {"ship": "andromeda", "form": "patrol", "at": [4, 1]},
   {"ship": "corsair", "at": [9, 2]}
  ],
  "layouts": [

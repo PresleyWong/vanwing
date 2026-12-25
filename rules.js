@@ -55,7 +55,7 @@ export const mineFor = (b, u, c, r) => { const m = b.mines[key(c, r)]; return m 
 export const mineHurt = (u, m) => u.mineproof ? 0 : Math.max(0, Math.min(m.power, u.hp - 10));
 // Mines a ship can shoot, each with the weapon that costs least energy
 export function sweepable(b, u) {
-  const out = new Map(); for (const k in b.mines) { const [c, r] = k.split(',').map(Number); if (!mineFor(b, u, c, r) || unitAt(b, c, r)) continue; const w = u.weapons.filter(w => w.kind !== 'ram' && !blocked(u, w) && !jammed(b, w, u) && inRange(u, w, { c, r })).sort((x, y) => x.en - y.en)[0]; if (w) out.set(k, w); }
+  const out = new Map(); for (const k in b.mines) { const [c, r] = k.split(',').map(Number); if (!mineFor(b, u, c, r) || unitAt(b, c, r)) continue; const w = u.weapons.filter(w => !blocked(u, w) && !jammed(b, w, u) && inRange(u, w, { c, r })).sort((x, y) => x.en - y.en)[0]; if (w) out.set(k, w); }
   return out;
 }
 export function sweep(b, u, k) { const w = sweepable(b, u).get(k); if (!w) return null; u.en -= w.en; u.done = true; delete b.mines[k]; return w; }
