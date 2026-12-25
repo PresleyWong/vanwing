@@ -1,0 +1,87 @@
+{
+  "cast": {
+    "moreau": {"name":"Ines Moreau","job":"Captain of Paladin"},
+    "duarte": {"name":"Elena Duarte","job":"Captain of Pegasus"},
+    "arata": {"name":"Kenji Arata","job":"Captain of Brionac"},
+    "reyk": {"name":"Tomas Reyk","job":"Pilot of Harrier"},
+    "haddad": {"name":"Leila Haddad","job":"Pilot of Origin"},
+    "varga": {"name":"Sable Varga","job":"Leader of the Raiders","enemy":true}
+  },
+  "chapters": [
+    {"name":"The pass","battles":["raiders-nest","the-den"]},
+    {"name":"Down to Earth","battles":["city-watch","jungle-hunt","frozen-convoy","desert-storm","harbour-blockade","high-pass","ash-island","eye-of-the-storm"]},
+    {"name":"What the war left","battles":["ship-graveyard","low-orbit","moonbase","colony-run","glass-sky"]},
+    {"name":"Beyond the gates","battles":["space-fortress","the-quiet"]}
+  ],
+  "battles": {
+    "raiders-nest": {
+      "before": [["moreau","The pass is mined, Commander, and the Talon is still laying more. Take that ship out and the mines go dead."], ["reyk","Harrier's ready. Tell me which rock to hide behind."]],
+      "after": [["moreau","The pass is open. Their tracks all lead the same way: to something big."]]
+    },
+    "the-den": {
+      "before": [["duarte","That's a carrier. When it launches Scythes, its hangar stays open for a while. Hit it then."], ["varga","This is Varga, aboard Andromeda. You found my door. You should not have knocked."]],
+      "after": [["reyk","We did it! Andromeda is burning!"], ["moreau","Burning, but still flying. And the rest of the pack is heading for Earth."]]
+    },
+    "city-watch": {
+      "before": [["moreau","There are people under us. Every shot that misses lands on somebody's street."]],
+      "after": [["reyk","I saw them on the roofs, Commander. They were waving."]]
+    },
+    "jungle-hunt": {
+      "before": [["reyk","They've gone to ground under the trees. We won't see them clearly until we're close."], ["arata","And they won't see us. Trees take no sides."]],
+      "after": [["arata","They were waiting for a delivery. From the north."]]
+    },
+    "frozen-convoy": {
+      "before": [["duarte","There's the delivery: two Talons full of mines. Don't rest in that mist. It drains your energy."]],
+      "after": [["duarte","I opened one of the crates. These parts are new. Who is building for them?"]]
+    },
+    "desert-storm": {
+      "before": [["varga","Did you count me among the dead, Commander? Come into the sand and count again."], ["duarte","That's Andromeda. I saw the damage we did. Nobody repairs that in a few days."]],
+      "after": [["moreau","She's running for the coast. The naval base is in her way."]]
+    },
+    "harbour-blockade": {
+      "before": [["moreau","The base is cut off. Stay clear of the fuel tanks, and never miss near them."]],
+      "after": [["reyk","Harbour's open. The sailors want to buy you a drink, Commander."], ["moreau","Later. The Raiders have closed the mountain road behind us."]]
+    },
+    "high-pass": {
+      "before": [["arata","Take the ridges first. I learned that late, and it cost me a ship."]],
+      "after": [["reyk","You never told us you lost a ship."], ["arata","You never asked."]]
+    },
+    "ash-island": {
+      "before": [["duarte","The ash will hide you, but the vents will cook you. Go in, shoot, get out."]],
+      "after": [["duarte","Their camp is empty. No tools, no dock, nothing. Andromeda was never repaired here."]]
+    },
+    "eye-of-the-storm": {
+      "before": [["moreau","Andromeda is in that storm. In ten turns it will be gone. Bring beams: the rain spoils everything else."], ["varga","You think I'm hiding from you? I'm not hiding from you."]],
+      "after": [["reyk","It went down. We all saw it go down."], ["duarte","Then why is there no wreck?"]]
+    },
+    "ship-graveyard": {
+      "before": [["arata","I knew these ships, Commander. The Raiders are cutting them up for parts. Look inside every wreck. That's where I would hide."]],
+      "after": [["arata","My old ship is here. What is left of it. Thank you for driving them off."]]
+    },
+    "low-orbit": {
+      "before": [["moreau","Two Talons, full of mines, and cities below. Nine turns, Commander."], ["reyk","And if we sink too low, we burn. No pressure."]],
+      "after": [["moreau","The cities are safe. Andromeda left through a jump gate. That gate is on none of our charts."]]
+    },
+    "moonbase": {
+      "before": [["moreau","Three hundred people live in that base, and they cannot leave. We stand in between."]],
+      "after": [["duarte","Three hundred people, and every one of them just said thank you. On the same channel."]]
+    },
+    "colony-run": {
+      "before": [["haddad","I fly cargo, Commander. I don't fight. But I was born in that colony, and they are running out of air."], ["moreau","Then we'll do the fighting. Stay in the shade when the sun flares."]],
+      "after": [["haddad","Docked. The air plant is running. My mother says you're all too thin."]]
+    },
+    "glass-sky": {
+      "before": [["haddad","They're inside. Please, mind the windows. That glass is all we have."]],
+      "after": [["haddad","The sky held. Children are drawing your ships on the walls."], ["arata","We found where the Raiders came from. I hoped never to see that place again."]]
+    },
+    "space-fortress": {
+      "before": [["arata","We built this fortress in the war. Break the generators first. Until then you're only scratching Poseidon."]],
+      "after": [["moreau","Poseidon is gone. There's a message in the fortress, for you. It's from Varga."], ["varga","It repaired my ship and asked for nothing. I should have wondered why. Commander, it doesn't need me any more."]]
+    },
+    "the-quiet": {
+      "before": [["duarte","That's Andromeda, but no crew built that. There is nobody alive on board."], ["moreau","Whatever is in there learned to fight by watching us. Let's show it something new."]],
+      "after": [["reyk","It's quiet. Really quiet, this time."]]
+    }
+  },
+  "ending": [["duarte","The gates are closing. All of them, one after the other."], ["haddad","An escape pod came out of the last one. One person on board, alive. She asked for you by name."], ["arata","Varga will have a trial. That is more than the war gave most of us."], ["moreau","And the fleet is going home. After you, Commander."]]
+}

@@ -5,7 +5,7 @@ import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { listShips, iconUrl } from './shared/code/ships.js';
 import * as R from './rules.js';
-import * as U from './upgrades.js'; import * as T from './team.js'; import * as L from './layouts.js';
+import * as U from './upgrades.js'; import * as T from './team.js'; import * as L from './layouts.js'; import * as C from './campaign.js';
 import { BattleMap } from './map.js';
 import { farLook } from './deepspace.js';
 import { Duel } from './duel.js'; import { Showcase } from './showcase.js';
@@ -50,6 +50,8 @@ const loss = n => (n > 0 ? '−' : '') + num(n), struck = e => e.barred ? ['Bloc
 const STILL = matchMedia('(prefers-reduced-motion: reduce)').matches; let scenes = store.get('scenes') ?? !STILL;   // attack scenes: true (full), 'short' or false (off)
 const tags = new Map(), stats = await json('ship-stats.json'), ships = await listShips(), names = Object.fromEntries(ships.map(s => [s.id, s.name])), crew = T.pool(ships, stats);   // crew: the ships the player commands
 const levels = await Promise.all((await json('levels/index.json')).map(async id => ({ id, ...await json(`levels/${id}.json`) })));
+
+const story = await json('story.json');
 
 // Money and upgrades. Battles won before there was money are paid when the fleet is first made
 const retired = [{ id: 'picket-line', reward: 1500, module: 'booster' }, { id: 'hammer-and-anvil', reward: 2500, module: 'scope' }], paid = [...levels, ...retired];   // battles taken out of the game: what they earned stays
@@ -302,15 +304,17 @@ function endTurn() { if (mode !== 'idle' && mode !== 'orders' && mode !== 'dash'
 
 // ---------- Start and finish ----------
 async function finale() {
-  const id = run; mode = 'end'; pilot = false; guide.finish('done'); store.set('save', null); const won = b.result === 'won'; setMusic({ theme: null }); play(won ? 'victory' : 'defeat'); const at = levels.findIndex(l => l.id === b.id), next = levels[at + 1], pay = U.earnings(b, levels[at], (store.get('won') ?? []).includes(b.id)), prize = won && !(store.get('won') ?? []).includes(b.id) && levels[at].module; fleet.credits += pay.total; if (prize) U.gain(fleet, prize); store.set('fleet', fleet); if (won) store.set('won', [...new Set([...store.get('won') ?? [], b.id])]); store.set('layouts', { ...store.get('layouts'), [b.id]: { name: b.layout ?? '0', lost: !won } });
+  const id = run, told = store.get('campaign') === b.id; way = told ? 'campaign' : 'front'; mode = 'end'; pilot = false; guide.finish('done'); store.set('save', null); const won = b.result === 'won'; setMusic({ theme: null }); play(won ? 'victory' : 'defeat'); const at = levels.findIndex(l => l.id === b.id), next = levels[at + 1], pay = U.earnings(b, levels[at], (store.get('won') ?? []).includes(b.id)), prize = won && !(store.get('won') ?? []).includes(b.id) && levels[at].module; fleet.credits += pay.total; if (prize) U.gain(fleet, prize); store.set('fleet', fleet); if (won) store.set('won', [...new Set([...store.get('won') ?? [], b.id])]); store.set('layouts', { ...store.get('layouts'), [b.id]: { name: b.layout ?? '0', lost: !won } });
   map.show(); sync(); $('note').classList.remove('on'); const again = () => prepare(b.id), own = b.units.filter(u => u.team === 'player').sort((x, y) => x.name.localeCompare(y.name)), row = (says, n, icon) => el('li', {}, icon && el('img', { src: iconUrl(icon), alt: '', width: 640, height: 360 }), el('span', { textContent: says }), el('b', { textContent: num(n) }));
   const why = won ? `Finished in ${b.turn} ${b.turn === 1 ? 'turn' : 'turns'} with ${R.alive(b, 'player').length} of ${own.length} ships left.` : b.turns && b.turn > b.turns ? 'You ran out of turns.' : b.base?.hp === 0 ? 'The base was destroyed.' : b.panes && R.breaches(b).length >= b.panes ? 'Too many windows broke, and the colony lost its air.' : levels[at].limits + '.';
   if (!STILL) { curtain('ending'); await map.ending(won); if (id !== run) return; curtain(); }
+  if (won && told) { await talk(story.battles[b.id].after); if (id !== run) return; }
+  const through = won && !store.get('ending') && !C.next(story, store.get('won') ?? []);   // the last battle that was missing
   panel(el('header', {}, el('p', { className: 'where', textContent: levels[at].name + (b.easy ? ' · Easy' : ' · Normal') }), el('h2', { textContent: won ? 'Victory' : 'Defeat' }), el('p', { textContent: why })),
     el('section', {}, el('h3', { textContent: 'Your fleet' }), el('ul', { className: 'fleet' }, ...own.map(u => { const bar = el('i'); level(bar, Math.max(0, u.hp) / u.maxHp); return el('li', { className: u.hp > 0 ? '' : 'lost' }, el('img', { src: iconUrl(u.ship), alt: '', width: 640, height: 360 }), el('b', { textContent: u.name }), u.hp > 0 ? el('div', { className: 'bar' }, bar) : el('small', { textContent: 'Lost' })); }))),
     el('section', {}, el('h3', { textContent: 'Earned' }), el('p', { className: 'sum', textContent: `+${cash(pay.total)}` }), el('ul', { className: 'pays' }, won && row('Win', pay.win), won && !!b.bonus && row('City bonus', pay.city), ...U.spoils(b).list.toSorted((x, y) => names[x.ship].localeCompare(names[y.ship])).map(k => row(`${names[k.ship]} × ${k.count}`, k.pay, k.ship))), !b.easy && pay.win + pay.kills > 0 && el('small', { textContent: `Includes ${MORE}% extra for playing on Normal` }), el('small', { textContent: `You have ${cash(fleet.credits)}` })),
     prize && el('section', { className: 'gift' }, el('small', { textContent: 'New module' }), el('b', { textContent: U.MODULES[prize].name }), el('span', { textContent: `${U.MODULES[prize].says}. Fit it under Upgrade ships.` })),
-    el('div', { className: 'acts' }, el('div', { className: 'row' }, button('Choose a battle', '', title), button('Upgrade ships', '', () => { const ship = own[0].ship; reset(); hangar(ship); }), won && button('Play again', '', again)), won && next ? button('Next battle: ' + next.name, '', () => prepare(next.id), { className: 'main' }) : !won && button('Try again', '', again, { className: 'main' }))); $('panel').className = 'end ' + b.result; $('panel').querySelector('.main')?.focus({ preventScroll: true });
+    el('div', { className: 'acts' }, el('div', { className: 'row' }, button('Choose a battle', '', title), button('Upgrade ships', '', () => { const ship = own[0].ship; reset(); hangar(ship); }), won && button('Play again', '', again)), through ? button('See the ending', '', ending, { className: 'main' }) : won && told ? button('Continue the campaign', '', () => campaign(), { className: 'main' }) : won && next ? button('Next battle: ' + next.name, '', () => prepare(next.id), { className: 'main' }) : !won && button('Try again', '', again, { className: 'main' }))); $('panel').className = 'end ' + b.result; $('panel').querySelector('.main')?.focus({ preventScroll: true });
 }
 function tag(u) { const bar = el('i'), box = el('div', { className: 'tag ' + u.team }, roleIcon(u.role), el('span', { textContent: u.name }), el('div', { className: 'bar' }, bar)); box.style.visibility = 'hidden'; tags.set(u.id, { box, bar }); $('tags').append(box); }
 // A random time of day for a battle over a planet, not the one this map had last
@@ -322,7 +326,7 @@ function layout(l) { const asked = new URLSearchParams(location.search).get('lay
 async function begin(id, saved) {
   saved?.units.forEach(u => { const { hp, en, ...now } = u.team === 'player' ? R.own(stats[u.ship], saved.fleet?.[u.ship], saved.easy) : R.foe(R.statsOf(stats, u.ship, u.form), saved.easy); if (!now.repair) delete u.repair; if (u.maxHp !== hp) { u.hp = u.hp > 0 ? Math.max(10, Math.round(u.hp / u.maxHp * hp / 10) * 10) : 0; u.maxHp = hp; } Object.assign(u, now); u.dir ??= R.ahead(u.team); }); if (saved) { saved.mines ??= {}; saved.types ??= {}; for (const s in saved.types) Object.assign(saved.types[s], R.foe(stats[s], saved.easy)); }   // a saved battle picks up changes to ship-stats.json
   const l = levels.find(x => x.id === id), mine = ++run, learn = guide.offered(id); leave(); mode = 'busy'; pilot = false; panel(); b = saved ?? R.createBattle(id, { ...T.deploy(layout(l), teamFor(l)), easy, time: hour(l), weather: sky(l) }, stats, names, undefined, U.loadout(fleet));
-  guide.start(learn); $('start').hidden = $('hangar').hidden = $('team').hidden = true; $('top').hidden = false; cursor = null; map.point(); $('tags').replaceChildren(); tags.clear();
+  guide.start(learn); $('start').hidden = $('campaign').hidden = $('hangar').hidden = $('team').hidden = true; $('top').hidden = false; if (!saved) store.set('campaign', way === 'campaign' ? id : null); cursor = null; map.point(); $('tags').replaceChildren(); tags.clear();
   b.units.forEach(tag); line(); works.clear(); for (const k in b.works ?? {}) { const bar = el('i'), box = el('div', { className: 'tag enemy' }, el('span', { textContent: PART[b.works[k].kind] }), el('div', { className: 'bar' }, bar)); box.style.visibility = 'hidden'; works.set(k, { box, bar }); $('tags').append(box); } home = null; if (b.base) { const bar = el('i'), box = el('div', { className: 'tag player' }, el('b', { textContent: 'Base' }), el('div', { className: 'bar' }, bar)); box.style.visibility = 'hidden'; home = { box, bar }; $('tags').append(box); }
   sync(); setMusic({ theme: null, place: b.look ?? b.place }); const when = [b.time, b.weather].filter(x => x && x !== 'clear').join(', '); curtain('loading', l.name, when, l.goal); await pause(60); if (mine !== run) return;
   try { setting(b.place, b.time, farLook(b), b.weather); await map.load(b); if (mine !== run) return; if (scenes) await Promise.race([ready(), pause(8000)]); } catch (e) { console.error(e); if (mine === run) { title(); note('The ships could not be loaded. Check the server and try again.', 'enemy', 5); } return; }
@@ -341,12 +345,58 @@ function curtain(state, name, when, aim) {
   for (const [x, text] of [['h2', name], ['.when', when], ['.aim', aim]]) c.querySelector(x).textContent = text ?? '';
 }
 $('opening').onclick = () => { map.hurry = true; }; $('abort').onclick = () => title();
-function reset() { run++; leave(); hush(); setMusic({ theme: 'front', mood: 'player', heat: 0, place: 'space' }); mode = 'start'; guide.start(false); panel(); map.show(); $('note').classList.remove('on'); $('top').hidden = true; $('tags').replaceChildren(); tags.clear(); $('start').hidden = $('hangar').hidden = $('team').hidden = true; }   // leave the battle
+function reset() { run++; leave(); hush(); setMusic({ theme: 'front', mood: 'player', heat: 0, place: 'space' }); mode = 'start'; guide.start(false); panel(); map.show(); $('note').classList.remove('on'); $('top').hidden = true; $('tags').replaceChildren(); tags.clear(); $('start').hidden = $('campaign').hidden = $('hangar').hidden = $('team').hidden = true; hushed?.(); document.body.classList.remove('finish'); }   // leave the battle
 function title() {
-  reset(); $('start').hidden = false; $('money').textContent = cash(fleet.credits); $('start').scrollTop = 0; const won = store.get('won') ?? [], save = store.get('save'), l = save && levels.find(x => x.id === save.id);
-  $('resume').replaceChildren(...(l ? [button(`Continue ${l.name}`, `Turn ${save.turn} · ${save.easy ? 'Easy' : 'Normal'}`, () => begin(l.id, store.get('save')), { className: 'main' })] : [])); $('fight').className = l ? '' : 'main'; exhibit('front', $('patrol'));
+  reset(); way = 'front'; $('start').hidden = false; $('money').textContent = cash(fleet.credits); $('start').scrollTop = 0; const won = store.get('won') ?? [], save = store.get('save'), l = save && levels.find(x => x.id === save.id);
+  $('resume').replaceChildren(...(l ? [button(`Continue ${l.name}`, `Turn ${save.turn} · ${save.easy ? 'Easy' : 'Normal'}`, () => begin(l.id, store.get('save')), { className: 'main' })] : [])); $('tale').className = l ? '' : 'main'; $('tale').querySelector('small').textContent = C.progress(story, won); exhibit('front', $('patrol'));
   $('levels').replaceChildren(...levels.map((l, i) => el('button', { type: 'button', className: 'level', onclick: () => prepare(l.id) }, el('img', { className: 'look', loading: 'lazy', src: `looks/${l.id}.webp`, alt: '', width: 640, height: 360 }), el('div', { className: 'words' }, el('h3', { textContent: l.name }), el('p', { textContent: l.brief }), el('p', { textContent: `${l.goal}. ${l.limits}. Bring up to ${T.limit(l)} ships.` }), el('p', { className: 'prize', textContent: `Reward on ${easy ? 'Easy' : 'Normal'}: ${cash(U.reward(l, won.includes(l.id), easy))}${won.includes(l.id) ? '' : ` and a module: ${U.MODULES[l.module].name}`}${l.bonus ? `. City bonus: up to ${cash(l.bonus / (won.includes(l.id) ? 2 : 1))}` : ''}` }), won.includes(l.id) && el('span', { className: 'won', textContent: 'Won' })))));
 }
+
+// ---------- Campaign ----------
+// The same battles as a route with a story. way: the page to go back to, 'front' or 'campaign'. A battle started from the campaign is kept as `tactics-campaign`, so a saved one still tells its story
+let way = 'front', stop = null, said = 0, hushed = null;   // stop: the battle that is picked on the route; said: which line of it is shown; hushed: ends what is being said
+const face = who => el('img', { className: 'face', src: `faces/${who}.webp`, alt: '', width: 768, height: 960 });
+const words = ({ who, text }, when) => el('div', { className: 'words' }, el('p', { className: 'who' + (story.cast[who].enemy ? ' foe' : '') }, el('b', { textContent: story.cast[who].name }), ' ', el('span', { textContent: story.cast[who].job + (when ? ` · ${when}` : '') })), el('p', { className: 'line', textContent: text }));
+const goBack = () => way === 'campaign' ? campaign(stop) : title();
+function campaign(id) {
+  title(); way = 'campaign'; $('start').hidden = true; $('campaign').hidden = false; const won = store.get('won') ?? []; $('purse').textContent = cash(fleet.credits); $('far').textContent = C.progress(story, won);
+  $('again').hidden = !!C.next(story, won); $('again').textContent = store.get('ending') ? 'See the ending again' : 'See the ending'; $('campaign').scrollTop = 0; pickStop(id ?? C.next(story, won) ?? levels.at(-1).id); drawRoute(); const at = $('route').querySelector('[aria-pressed=true]'); const over = getComputedStyle($('talk')).position === 'sticky'; $('campaign').style.scrollPaddingBottom = over ? $('talk').offsetHeight + 'px' : ''; at.scrollIntoView({ block: over ? 'center' : 'nearest' }); at.focus({ preventScroll: true });
+}
+function drawRoute() {
+  const won = store.get('won') ?? [], next = C.next(story, won), { wide, stops, heads, lead, height } = C.place(story, $('route').clientWidth), NS = 'http://www.w3.org/2000/svg', lines = document.createElementNS(NS, 'svg');
+  lead.forEach((d, i) => { const p = document.createElementNS(NS, 'path'), to = stops[i + 1].id; p.setAttribute('d', d); p.setAttribute('class', won.includes(stops[i].id) && won.includes(to) ? 'won' : to === next ? 'next' : ''); lines.append(p); }); lines.setAttribute('aria-hidden', 'true');
+  const all = []; stops.forEach(({ id, x, y, side }, i) => {
+    const h = heads.find(h => story.chapters[h.chapter].battles[0] === id), l = levels.find(l => l.id === id), done = won.includes(id);
+    if (h) all.push(el('h2', { style: `left:${h.x}px;top:${h.y}px` }, el('small', { textContent: `Chapter ${h.chapter + 1}` }), ' ', story.chapters[h.chapter].name));
+    all.push(el('button', { type: 'button', className: `stop ${side}${done ? ' won' : id === next ? ' next' : ''}`, style: `left:${x}px;top:${y}px`, 'aria-pressed': id === stop, onclick: () => { pickStop(id); play('select'); for (const x of $('route').querySelectorAll('.stop')) x.setAttribute('aria-pressed', x.dataset.id === id); } }, el('img', { src: `looks/${id}.webp`, alt: '', width: 640, height: 360 }), el('span', {}, l.name, done ? el('small', { textContent: 'Won' }) : id === next && el('small', { textContent: 'Next' })))); all.at(-1).dataset.id = id;
+  });
+  $('route').className = wide ? 'wide' : ''; $('route').style.height = height + 'px'; $('route').replaceChildren(lines, ...all);
+}
+function pickStop(id) { stop = id; said = 0; $('campaign').style.setProperty('--look', `url("looks/${id}.webp")`); speak(); }
+// The box below the route: who says what about this battle, and the way into it
+function speak() {
+  const l = levels.find(x => x.id === stop), won = store.get('won') ?? [], save = store.get('save'), on = save?.id === stop, all = C.lines(story, stop, won), now = all[said];
+  const turn = by => { said = (said + by + all.length) % all.length; speak(); const x = $('talk').querySelector(by > 0 ? '.on' : '.back'); x?.focus({ preventScroll: true }); };
+  $('talk').replaceChildren(face(now.who), el('div', { className: 'told' }, words(now, `${now.when} the battle`), all.length > 1 && el('div', { className: 'turns' }, el('button', { type: 'button', className: 'back', 'aria-label': 'Line before', textContent: '‹', onclick: () => turn(-1) }), el('span', { textContent: `${said + 1} of ${all.length}` }), el('button', { type: 'button', className: 'on', 'aria-label': 'Next line', textContent: '›', onclick: () => turn(1) }))),
+    el('div', { className: 'into' }, el('h2', { textContent: l.name }), el('p', { textContent: `${l.goal}.` }), el('p', { className: 'prize', textContent: `Reward: ${cash(U.reward(l, won.includes(l.id), easy))}` }), on ? button('Continue the battle', `Turn ${save.turn}`, () => begin(stop, store.get('save')), { className: 'main' }) : button(won.includes(stop) ? 'Play again' : 'Choose your ships', '', () => prepare(stop), { className: 'main' })));
+}
+// What the crew says after a battle and at the end, one line at a time. It is over when the last line is read or skipped, or when the page is left
+function talk(all) {
+  return new Promise(over => {
+    let i = 0, since = 0; const end = () => { hushed = null; $('story').hidden = true; $('story').replaceChildren(); over(); }; hushed = end;
+    const on = () => { if (performance.now() - since < 350) return; if (++i < all.length) show(); else end(); };   // the wait stops a double tap from skipping a line
+    const show = () => { since = performance.now(); const [who, text] = all[i], last = i === all.length - 1; $('story').replaceChildren(el('div', { className: 'talk' }, face(who), el('div', { className: 'told' }, words({ who, text })), el('div', { className: 'into' }, button(last ? 'Continue' : 'Next', '', on, { className: 'main' }), !last && button('Skip', '', end)))); $('story').hidden = false; $('story').querySelector('.line').id = 'spoken'; const x = $('story').querySelector('.main'); x.setAttribute('aria-describedby', 'spoken'); x.focus({ preventScroll: true }); };
+    show();
+  });
+}
+// All battles won: the fleet flies home, with the crew's last words
+async function ending() {
+  title(); const id = run; document.body.classList.add('finish'); await talk(story.ending); if (id !== run) return; store.set('ending', true); play('victory');
+  $('story').replaceChildren(el('div', { className: 'theend' }, el('h2', { textContent: 'The end' }), el('p', { textContent: `You won all ${levels.length} battles, and the fleet is home. Every battle stays open if you want to fly again.` }), button('Back to the front page', '', title, { className: 'main' }))); hushed = () => { hushed = null; $('story').hidden = true; }; $('story').hidden = false; $('story').querySelector('.main').focus({ preventScroll: true });
+}
+$('tale').onclick = () => campaign(); $('again').onclick = ending; $('homeward').onclick = title; $('refit').onclick = () => { back2 = null; $('campaign').hidden = true; hangar(); $('hangar').scrollTop = 0; };
+addEventListener('resize', () => { if (!$('campaign').hidden) drawRoute(); });
+addEventListener('keydown', e => { if (e.key !== 'Escape') return; if (!$('story').hidden && hushed) hushed(); else if (!$('campaign').hidden) title(); else return; play('back'); e.stopImmediatePropagation(); }, true);
 
 // ---------- Hangar ----------
 // Every ship you can choose for a battle
@@ -370,7 +420,7 @@ function choices(ship, slot) {
   })].filter(Boolean);
 }
 function hangar(ship = shown, open = null) {   // open is the module slot being changed
-  shown = ship; $('start').hidden = $('team').hidden = true; $('leave').textContent = back2 ? 'Back to your team' : 'Back to battles'; $('hangar').hidden = false; $('wallet').textContent = cash(fleet.credits); const save = store.get('save'); $('later').hidden = !save;
+  shown = ship; $('start').hidden = $('team').hidden = true; $('leave').textContent = back2 ? 'Back to your team' : way === 'campaign' ? 'Back to the campaign' : 'Back to battles'; $('hangar').hidden = false; $('wallet').textContent = cash(fleet.credits); const save = store.get('save'); $('later').hidden = !save;
   $('crew').replaceChildren(...crew.map(id => el('button', { type: 'button', 'aria-pressed': id === ship, onclick: () => { hangar(id); $('crew').querySelector('[aria-pressed=true]').focus({ preventScroll: true }); } }, el('img', { src: iconUrl(id), alt: '', width: 640, height: 360 }), el('span', {}, names[id], el('small', { textContent: `${U.totalOf(fleet, id)} / ${U.MAX * Object.keys(U.TRACKS).length}` })))));
   const row = $('crew'), pick = row.querySelector('[aria-pressed=true]'); row.scrollLeft = pick.offsetLeft - row.offsetLeft - (row.clientWidth - pick.offsetWidth) / 2;   // on phones the ships are in a row that scrolls
   exhibit('bay', $('dock'), [ship]); const s = stats[ship], kit = U.loadout(fleet)[ship], now = U.upgrade(s, kit);
@@ -381,8 +431,8 @@ function hangar(ship = shown, open = null) {   // open is the module slot being 
     }));
 }
 for (const [button, to] of [['fight', 'battles'], ['learn', 'help']]) $(button).onclick = () => { $(to).scrollIntoView({ behavior: STILL ? 'auto' : 'smooth' }); $(to).focus({ preventScroll: true }); };
-$('open').onclick = () => { back2 = null; hangar(); $('hangar').scrollTop = 0; }; $('leave').onclick = () => { const id = back2; back2 = null; if (id) prepare(id); else title(); };
-addEventListener('keydown', e => { if (e.key !== 'Escape' || ($('hangar').hidden && $('team').hidden)) return; play('back'); if ($('team').hidden) $('leave').onclick(); else title(); });
+$('open').onclick = () => { back2 = null; hangar(); $('hangar').scrollTop = 0; }; $('leave').onclick = () => { const id = back2; back2 = null; if (id) prepare(id); else goBack(); };
+addEventListener('keydown', e => { if (e.key !== 'Escape' || ($('hangar').hidden && $('team').hidden)) return; play('back'); if ($('team').hidden) $('leave').onclick(); else goBack(); });
 
 // ---------- Choosing ships for a battle ----------
 // Easy until the player asks for more
@@ -391,7 +441,7 @@ function setEasy(on) { easy = on; store.set('easy', on); $('easy').setAttribute(
 $('easy').onclick = () => { setEasy(true); play('select'); }; $('normal').onclick = () => { setEasy(false); play('select'); }; setEasy(easy);
 function teamFor(l) { return T.tidy(l, crew, store.get('squad')?.[l.id]); }
 function prepare(id) {
-  reset(); const l = levels.find(x => x.id === id); $('team').hidden = false; $('team').scrollTop = 0; $('mission').textContent = l.name; $('brief').textContent = `${l.brief} ${l.goal}. ${l.limits}.`;
+  reset(); const l = levels.find(x => x.id === id); $('team').hidden = false; $('team').scrollTop = 0; $('mission').textContent = l.name; $('quit').textContent = way === 'campaign' ? 'Back to the campaign' : 'Back to battles'; if (way === 'campaign') stop = id; $('brief').textContent = `${l.brief} ${l.goal}. ${l.limits}.`;
   const foe = {}; for (const e of l.enemy) foe[e.ship] = (foe[e.ship] ?? 0) + 1; $('foes').replaceChildren(...Object.entries(foe).sort(([a], [b]) => names[a].localeCompare(names[b])).map(([s, n]) => el('li', {}, el('img', { src: iconUrl(s), alt: '', width: 640, height: 360 }), names[s] + (n > 1 ? ` ×${n}` : '')))); $('match').textContent = `${T.foes(l)} Raiders here${l.ambush ? `, ${l.ambush.length} of them hiding` : ''}. You can bring up to ${T.limit(l)} ships.`;
   $('overwrite').hidden = !store.get('save'); $('go').onclick = () => begin(id); $('outfit').onclick = () => { back2 = id; hangar(teamFor(l)[0] ?? crew[0]); $('hangar').scrollTop = 0; };
   $('advice').hidden = !guide.offered(id); choose(l, teamFor(l)); ($('go').disabled ? $('roster').querySelector('button') : $('go')).focus({ preventScroll: true });
@@ -406,7 +456,7 @@ function choose(l, team) {
       el('img', { src: iconUrl(ship), alt: '', width: 640, height: 360 }), el('span', { className: 'who' }, el('b', { textContent: names[ship] }), el('span', { className: 'role' }, roleIcon(s.role), `${CLASS[s.class]} · ${ROLE[s.role]}`), grades(s, now), el('small', { textContent: `Hull ${num(s.hp)} · Move ${R.moveOf(l, s)}` }), gift(s) && el('small', { textContent: gift(s) })), el('span', { className: 'mark', textContent: fixed ? 'Must come' : on ? 'Chosen' : '' }));
   }));
 }
-$('quit').onclick = title; $('coach').onclick = () => { guide.ask(); prepare(HOME); }; $('alone').onclick = () => { guide.finish('skipped'); $('advice').hidden = true; $('roster').querySelector('button').focus({ preventScroll: true }); };
+$('quit').onclick = goBack; $('coach').onclick = () => { guide.ask(); prepare(HOME); }; $('alone').onclick = () => { guide.finish('skipped'); $('advice').hidden = true; $('roster').querySelector('button').focus({ preventScroll: true }); };
 
 // ---------- Input ----------
 function tap(c, r) {
@@ -490,4 +540,4 @@ renderer.setAnimationLoop(() => {
   if (show.on && !duel.on && !show.due()) return; late = 0; step(spent); composer.render();
 });
 setGraphics(graphics); title();
-if (location.hostname === 'localhost') window.game = { get b() { return b; }, get mode() { return mode; }, get sel() { return sel; }, map, duel, tap, step, R, begin, debug, title, fleet, U, store, renderer, guide, set scenes(v) { scenes = v; } };   // for testing
+if (location.hostname === 'localhost') window.game = { get b() { return b; }, get mode() { return mode; }, get sel() { return sel; }, map, duel, tap, step, R, begin, campaign, ending, finale, prepare, debug, title, fleet, U, store, renderer, guide, set scenes(v) { scenes = v; } };   // for testing

@@ -4,7 +4,7 @@ import fs from 'node:fs'; import path from 'node:path'; import { createHash } fr
 const ROOT = import.meta.dirname, OUT = path.join(ROOT, 'dist'), site = process.env.SITE_URL?.trim().replace(/\/*$/, '/');
 const all = dir => fs.readdirSync(path.join(ROOT, dir), { withFileTypes: true }).flatMap(f => f.isDirectory() ? all(path.join(dir, f.name)) : [path.join(dir, f.name)]).map(f => f.replaceAll('\\', '/'));
 const top = fs.readdirSync(ROOT).filter(f => /\.(js|css|html|webmanifest)$/.test(f) && !/\.test\.js$|^sw\.js$/.test(f));
-const files = [...top, 'ship-stats.json', ...['levels', 'looks', 'scenery', 'icons', 'shared'].flatMap(all)].filter(f => !f.startsWith('levels/removed/') && !/(^|\/)(high\.glb|package\.json|\..*)$/.test(f)).sort();
+const files = [...top, 'ship-stats.json', 'story.json', ...['levels', 'looks', 'faces', 'scenery', 'icons', 'shared'].flatMap(all)].filter(f => !f.startsWith('levels/removed/') && !/(^|\/)(high\.glb|package\.json|\..*)$/.test(f)).sort();
 const hash = data => createHash('sha256').update(data).digest('hex').slice(0, 16), sums = {};
 
 fs.rmSync(OUT, { recursive: true, force: true });

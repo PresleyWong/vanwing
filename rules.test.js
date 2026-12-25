@@ -1,5 +1,5 @@
-import test from 'node:test'; import assert from 'node:assert/strict'; import { readFileSync } from 'node:fs';
-import * as R from './rules.js'; import * as U from './upgrades.js'; import * as T from './team.js'; import * as L from './layouts.js'; import * as M from './music.js'; import { Guide } from './guide.js';
+import test from 'node:test'; import assert from 'node:assert/strict'; import { existsSync, readFileSync } from 'node:fs';
+import * as R from './rules.js'; import * as U from './upgrades.js'; import * as T from './team.js'; import * as L from './layouts.js'; import * as M from './music.js'; import { Guide } from './guide.js'; import * as C from './campaign.js';
 const read = f => JSON.parse(readFileSync(new URL(f, import.meta.url))), stats = read('ship-stats.json'), ids = read('levels/index.json');
 // Three ships that left the game stay here as stand-ins for the tests of the rules, with their last numbers, so tuning a real ship does not disturb those tests
 const cast = { ...stats,
@@ -333,4 +333,20 @@ test('music: every battle has a theme, every pattern fills a bar, and no tune ru
 test('guide: the last lesson ends it, also when another lesson comes in the same moment', () => {
   const kept = { guide: ['move', 'wait', 'end', 'defend', 'mine'] }, g = Object.assign(Object.create(Guide.prototype), { on: true, store: { get: k => kept[k], set: (k, v) => { kept[k] = v; } }, look: () => ({ b: { turn: 2 } }), hide() {} });
   g.learn('fire'); g.learn('end'); g.learn('wait'); assert.equal(kept.guide, 'done'); assert.equal(g.on, false);
+});
+
+// ---------- Campaign ----------
+const story = read('story.json');
+test('the campaign has every battle once, in the order of the menu, and everyone who speaks has a face', () => {
+  assert.deepEqual(C.route(story).map(x => x.id), ids); assert.deepEqual(Object.keys(story.battles), ids); const said = [...Object.values(story.battles).flatMap(x => { assert.ok(x.before.length && x.after.length); return [...x.before, ...x.after]; }), ...story.ending];
+  for (const [who, text] of said) { assert.ok(story.cast[who], who); assert.ok(text.length > 0 && text.length < 160, text); } for (const who in story.cast) { assert.ok(existsSync(new URL(`faces/${who}.webp`, import.meta.url)), who); assert.ok(said.some(s => s[0] === who), who); }
+});
+test('battles count in any order, and the next one is the first that is not won', () => {
+  assert.equal(C.next(story, []), ids[0]); assert.equal(C.next(story, [ids[0], ids[5]]), ids[1]); assert.equal(C.count(story, [ids[0], ids[5], 'picket-line']), 2); assert.equal(C.next(story, ids), undefined);
+  assert.equal(C.progress(story, ids.slice(0, 3)), 'Chapter 2 of 4. 3 of 17 battles won'); assert.equal(C.progress(story, ids), '17 of 17 battles won');
+  assert.ok(C.lines(story, ids[0], []).every(l => l.when === 'before')); assert.ok(C.lines(story, ids[0], [ids[0]]).some(l => l.when === 'after'));
+});
+test('the route fits its page at every width, and no two battles touch', () => {
+  for (const width of [300, 366, 700, 1059, 1060, 1240, 1280]) { const { stops, height } = C.place(story, width); assert.equal(stops.length, ids.length); for (const s of stops) assert.ok(s.x >= 38 && s.x <= width - 38 && s.y >= 38 && s.y <= height - 38, `${s.id} at ${width}`);
+    stops.forEach((a, i) => stops.slice(i + 1).forEach(b => assert.ok(Math.hypot(a.x - b.x, a.y - b.y) > 84, `${a.id} and ${b.id} at ${width}`))); }
 });
