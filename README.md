@@ -1,6 +1,6 @@
 # Vanwing: Fleet Commander
 
-A free, turn-based space tactics game that runs in your browser. Command a fleet of 3D spaceships, one ship at a time, and hunt down the Raiders across seventeen battles in space and on Earth.
+A free, turn-based space tactics game that runs in your browser. Command a fleet of 3D spaceships, one ship at a time, and hunt down the Raiders across seventeen battles in space and on Earth. Play them as a story campaign in four chapters, or pick any battle you like.
 
 **[Play now](https://presleywong.github.io/vanwing/)**. There is no account to make and nothing you have to install.
 

@@ -17,7 +17,7 @@
 <link href="shared/vendor/fonts/fonts.css" rel="stylesheet">
 <link href="style.css" rel="stylesheet">
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":["VideoGame","WebApplication"],"name":"Vanwing: Fleet Commander","description":"Turn-based space tactics: command a fleet of painted 3D spaceships on a grid map, with four ship classes, four ship roles, space and air grades, guns, beams and missiles that suit different ship classes, plus energy, terrain, minefields, a carrier boss, an ambush in a graveyard of dead warships, a race against gravity in Earth orbit, the defence of a lunar base, an escort to a space colony through solar flares, a battle inside the colony, a space fortress with turrets and an energy field, a final battle in an alien dimension with jump gates and ion storms, battles on Earth over a city, a jungle, the tundra, a desert, a naval base, a mountain pass, a volcanic island and a stormy ocean, counterattacks, ship upgrades and swappable modules.","genre":["Turn-based tactics","Strategy"],"gamePlatform":"Web browser","applicationCategory":"GameApplication","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"operatingSystem":"Any","playMode":"SinglePlayer","inLanguage":"en"}
+{"@context":"https://schema.org","@type":["VideoGame","WebApplication"],"name":"Vanwing: Fleet Commander","description":"Turn-based space tactics: command a fleet of painted 3D spaceships on a grid map, in a story campaign of 17 battles in four chapters, with four ship classes, four ship roles, space and air grades, guns, beams and missiles that suit different ship classes, plus energy, terrain, minefields, a carrier boss, an ambush in a graveyard of dead warships, a race against gravity in Earth orbit, the defence of a lunar base, an escort to a space colony through solar flares, a battle inside the colony, a space fortress with turrets and an energy field, a final battle in an alien dimension with jump gates and ion storms, battles on Earth over a city, a jungle, the tundra, a desert, a naval base, a mountain pass, a volcanic island and a stormy ocean, counterattacks, ship upgrades and swappable modules.","genre":["Turn-based tactics","Strategy"],"gamePlatform":"Web browser","applicationCategory":"GameApplication","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"operatingSystem":"Any","playMode":"SinglePlayer","inLanguage":"en"}
 </script>
 <script type="importmap">{"imports":{"three":"./shared/vendor/three/build/three.module.js","three/addons/":"./shared/vendor/three/examples/jsm/"}}</script>
 </head>
@@ -37,12 +37,17 @@
     <h1>Vanwing<span class="colon">:</span> <span>Fleet Commander</span></h1>
     <p class="lead">Turn-based space tactics. Command a small fleet, one ship at a time, and hunt down the Raiders.</p>
     <div class="berth" id="patrol" aria-hidden="true"></div>
-    <nav aria-label="Main menu"><div id="resume"></div><button id="fight" type="button">Choose a battle</button><button id="open" type="button">Upgrade ships<small>You have <b id="money">0 credits</b></small></button><button id="learn" type="button">How to play</button></nav>
+    <nav aria-label="Main menu"><div id="resume"></div><button id="tale" type="button">Campaign<small></small></button><button id="fight" type="button">Choose a battle</button><button id="open" type="button">Upgrade ships<small>You have <b id="money">0 credits</b></small></button><button id="learn" type="button">How to play</button></nav>
     <div id="app" hidden><p id="offline" role="status"></p><button id="update" type="button" hidden>Update the game</button><button id="install" type="button" hidden>Install the game</button></div>
   </div>
   <div id="more-below">
   <h2 id="battles" tabindex="-1">Battles</h2>
   <div id="levels"><p>Loading levels…</p></div>
+  <section>
+    <h2>The campaign</h2>
+    <p class="keys">The campaign joins all 17 battles into one story in four chapters: The pass, Down to Earth, What the war left, and Beyond the gates. Raiders strike everywhere at once, led by Sable Varga on the carrier Andromeda. You beat her again and again, yet her ship always flies again too soon. Someone is repairing it, and it is not her.</p>
+    <p class="keys">Your crew talks to you before and after each battle: the captains Ines Moreau, Elena Duarte and Kenji Arata, and the pilots Tomas Reyk and Leila Haddad. Nothing is locked: you can play the battles in any order, and a battle won outside the campaign counts too. Win all 17 to see the ending.</p>
+  </section>
   <section>
     <h2 id="help" tabindex="-1">How to play</h2>
     <ol>
@@ -209,6 +214,13 @@
   <p class="keys">Dart 3D model by Herminio Nieves, repainted.</p>
 </div>
 </main>
+<section id="campaign" aria-labelledby="saga" hidden>
+  <header><button id="homeward" type="button">Back to the front page</button><p>You have <b id="purse"></b></p><button id="refit" type="button">Upgrade ships</button></header>
+  <div class="saga"><div><h1 id="saga">Campaign</h1><p id="far"></p></div><button id="again" type="button" class="main" hidden></button></div>
+  <div id="route"></div>
+  <div id="talk" class="talk" aria-live="polite"></div>
+</section>
+<div id="story" role="dialog" aria-label="Radio message" hidden></div>
 <section id="team" aria-labelledby="mission" hidden>
   <header><button id="quit" type="button">Back to battles</button><button id="outfit" type="button">Upgrade ships</button></header>
   <div class="berth" id="parade" aria-hidden="true"></div>
