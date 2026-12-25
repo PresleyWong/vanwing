@@ -332,7 +332,7 @@ async function begin(id, saved) {
 }
 // The ships in 3D behind a page that is not a battle
 function exhibit(kind, berth, ids = []) { if (!show.on || show.kind !== kind) setting('space', undefined, kind === 'front' ? null : 'cloud'); show.open(kind, berth, ids, ids[0] && iconUrl(ids[0])); smooth(); }
-function ready() { const id = run; return duel.prepare([...b.units, ...b.hidden ?? []].map(u => u.ship).concat(Object.keys(b.types)), () => id === run).catch(e => console.warn('Attack scenes were not prepared:', e)); }
+function ready() { const id = run; return duel.prepare([...b.units, ...b.hidden ?? []].map(u => u.ship).concat(Object.keys(b.types)), () => id === run, b.units.filter(u => u.barrier).map(u => u.ship)).catch(e => console.warn('Attack scenes were not prepared:', e)); }
 const pause = ms => new Promise(r => setTimeout(r, ms));
 function leave() { duel.stop(); map.hurry = true; show.close(); curtain(); }   // stop every film and scene that is running
 // What covers the battle before its first turn: the name of the battle while it loads, and black bars while the camera flies. A tap ends the flight

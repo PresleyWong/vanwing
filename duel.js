@@ -7,6 +7,7 @@ import { play, hush } from './sound.js';
 import { V, space, shell, missile, flash, impact } from './effects.js';
 import { fireball, debris, ray } from './blast.js';
 import { burn, dress, split } from './hull.js';
+import { Shield, chips } from './shield.js';
 import { SKY as SKY_OF, weather } from './weather.js';
 import { daylight, relight, skyline } from './city.js';
 import { SKIES, vista } from './wilds.js';
@@ -72,14 +73,14 @@ export class Duel {
     if (!this.scene.userData.lamp) this.scene.add(this.scene.userData.lamp = new THREE.PointLight(0xffa050, 0, 0, 1.6)); }   // light from shots and blasts. It is always there, so no shader has to be made again
   resize(w, h) { this.camera.aspect = w / h; this.back = Math.max(1, 1.25 / (w / h)); this.camera.updateProjectionMatrix(); }
   // Make everything an attack needs ready behind the loading message: models, pictures, shaders and scenery, drawn once out of sight. Without this the first attack
-  // stops the picture for up to half a second. go() turns false when the battle is left
-  async prepare(ids, go) {
+  // stops the picture for up to half a second. shielded: the ships with an energy barrier. go() turns false when the battle is left
+  async prepare(ids, go, shielded = []) {
     this.release(); const r = this.renderer, scene = this.scene, box = new THREE.Group(), effects = new THREE.Group(), small = new THREE.WebGLRenderTarget(16, 16, { type: THREE.HalfFloatType }), wide = new THREE.PerspectiveCamera(100, 1, 1, 6000); wide.position.set(0, 20, 160);
     const pause = () => new Promise(f => setTimeout(f)), draw = f => { const was = r.getRenderTarget(); scene.add(box); r.setRenderTarget(small); const out = f(); r.setRenderTarget(was); box.removeFromParent(); return out; };   // shaders for a target differ from shaders for the screen. The box is in the scene only for this moment, because an attack may already be running
     try {
-      for (const id of new Set(ids)) { const ship = await loadShip(id, 'mid').catch(() => null); if (!go()) return ship?.dispose(); if (!ship) continue; this.kept.push(dress(ship, id)); box.add(ship); ship.scale.setScalar(.2); ship.body.traverse(o => { for (const k in o.material) if (o.material[k]?.isTexture) r.initTexture(o.material[k]); }); await pause(); if (!go()) return; }
+      for (const id of new Set(ids)) { const ship = await loadShip(id, 'mid').catch(() => null); if (!go()) return ship?.dispose(); if (!ship) continue; this.kept.push(dress(ship, id)); box.add(ship); if (shielded.includes(id)) this.kept.push(new Shield(ship)); ship.scale.setScalar(.2); ship.body.traverse(o => { for (const k in o.material) if (o.material[k]?.isTexture) r.initTexture(o.material[k]); }); await pause(); if (!go()) return; }
       await this.wrecks; if (!go()) return; if (scene === this.worlds.space) this.shine(this.place); const at = V(), to = V(9, 0, 0), ship = box.children[0]; if (ship) { this.kept.push(split(ship)); ship.body.visible = true; }
-      fireball(effects, at, 5, { n: 2, seconds: .1 }); debris(effects, at, 5, 2, .1); ray(effects, at, to, 1, 0xffffff, .1); shell(effects, at, to, 1, 0xffffff, .1); missile(effects, at, to, 1, 0xffffff, .1, V()); flash(effects, at, 1, 0xffffff, .1); impact(effects, at, V(1, 0, 0), 5, 0xffffff, .3);
+      fireball(effects, at, 5, { n: 2, seconds: .1 }); debris(effects, at, 5, 2, .1); ray(effects, at, to, 1, 0xffffff, .1); shell(effects, at, to, 1, 0xffffff, .1); missile(effects, at, to, 1, 0xffffff, .1, V()); flash(effects, at, 1, 0xffffff, .1); impact(effects, at, V(1, 0, 0), 5, 0xffffff, .3); if (shielded.length) effects.add(chips(1));
       const held = effects.clone(); held.traverse(o => { if (!o.material) return; o.material = o.material.clone(); this.kept.push(o.material); if (o.isInstancedMesh) this.kept.push(o); if (o.geometry.isInstancedBufferGeometry) this.kept.push(o.geometry); }); box.add(held); box.traverse(o => { o.frustumCulled = false; }); await draw(() => r.compileAsync(scene, wide)); if (!go()) return;
       for (const y of [0, 1.3, -1.3]) { wide.rotation.y = y; draw(() => r.render(scene, wide)); await pause(); if (!go()) return; }
     } finally { box.children.filter(o => o.info).forEach(o => o.dispose()); small.dispose(); }
@@ -94,7 +95,7 @@ export class Duel {
     if (this.scene === this.worlds.space) this.shine(this.place); this.fx = new THREE.Group(); this.scene.add(A, B, this.fx); A.thrust = B.thrust = .5; for (let i = 0; i < 20; i++) { A.update(.05); B.update(.05); }
     this.hud.open(left === A ? a : t, left === A ? t : a, before); this.on = true;
     try { for (const e of log) { if (this.skip) break; await this.shot(e, who[e.from], who[e.to]); } if (!this.skip) await this.wait(brief ? .15 : .35); }
-    finally { if (this.skip) hush(); for (const e of log) this.hud.hp(who[e.to].u, e.hp); this.on = false; this.shake = 0; this.pace = 1; this.lit = null; this.scene.userData.lamp.intensity = 0; this.hud.close(); this.fx.removeFromParent(); for (const s of [A, B]) { s.look.dispose(); s.dispose(); } }
+    finally { if (this.skip) hush(); for (const e of log) this.hud.hp(who[e.to].u, e.hp); this.on = false; this.shake = 0; this.pace = 1; this.lit = null; this.scene.userData.lamp.intensity = 0; this.hud.close(); this.fx.removeFromParent(); this.guards?.forEach(g => g.dispose()); this.guards = null; for (const s of [A, B]) { s.look.dispose(); s.dispose(); } }
   }
   // Where the damage number goes: just above the place that was hit
   on2d(at, r) { const p = at.clone().add(V(0, r * .3, 0)).project(this.camera); return [Math.min(.8, Math.max(-.8, p.x)), Math.min(.55, Math.max(-.6, p.y))].map((n, i) => (i ? 1 - n : n + 1) * 50); }
@@ -117,16 +118,18 @@ export class Duel {
     }
     await this.wait(brief ? .2 : .45); if (this.skip) return;
     // the target, seen from in front
-    s.thrust = .5; const p = t.position, r = t.info.radius, [wide, high, long] = t.info.size, home = p.clone(), roll = t.rotation.x; this.dolly(t, dir, [-1.25, .42, 2.35], [-.85, .3, 2.05], [-.12, .02, 0], [-.05, 0, 0], 1.5); await this.wait(brief ? .06 : .16);
+    s.thrust = .5; const p = t.position, r = t.info.radius, [wide, high, long] = t.info.size, home = p.clone(), roll = t.rotation.x; const far = e.barred ? 1.2 : 1; this.dolly(t, dir, [-1.25, .42, 2.35].map(n => n * far), [-.85, .3, 2.05].map(n => n * far), [-.12, .02, 0], [-.05, 0, 0], 1.5); await this.wait(brief ? .06 : .16);
     if (!e.hit || e.stance === 'evade') { t.thrust = 1; this.wait(.5, k => { p.y = home.y + r * (e.hit ? .1 : .24) * ease(k); p.z = home.z - (e.hit ? 0 : r * 1.1) * ease(k); t.rotation.x = roll + ease(k) * .5; }); }
     // where it is hit: each spot moves onto the side of the hull that the camera sees
     const spots = Array.from({ length: Math.max(2, Math.min(5, guns.length)) }, () => V(home.x - dir * r * (.15 + Math.random() * .5), home.y + (Math.random() - .5) * high * .4, (Math.random() - .5) * wide * .3)), cast = new THREE.Raycaster(); t.updateMatrixWorld(true);
     for (const q of spots) for (const near of [1, .6, .25, 0]) { cast.set(V(home.x + (q.x - home.x) * near, home.y + (q.y - home.y) * near, r * 3), V(0, 0, -1)); const on = cast.intersectObject(t.body, true)[0]; if (on) { q.copy(on.point); q.z += r * .03; break; } }
+    const wait = (s, f) => this.wait(s, f), guard = e.barred && new Shield(t, this.scene === this.worlds.space ? 1 : 1.25); if (guard) { (this.guards ??= []).push(guard); guard.rise(guard.at(V(-dir * .72, .16, .68)), wait); }   // an energy barrier shows as a shield, and the shots come from our side, through the part of it that we see
     const cost = Math.min(1, e.dmg / T.u.maxHp * 1.6 + (e.crit ? .25 : 0) + (e.dead ? .3 : 0));
-    spots.forEach((to, i) => { const from = to.clone().add(V(-dir * 320, 0, -170)), end = e.hit ? to : to.clone().add(V(dir * 420, 0, 0)), time = e.hit ? .3 : .6; if (w.kind === 'beam') { if (!i) ray(fx, from, end, big * .8, color, .7); } else if (w.kind === 'missile') missile(fx, from, end, big * .7, color, time + .15, V(0, 30, i % 2 ? 20 : -20)); else shell(fx, from, end, big * .75, color, time); });
+    spots.forEach((to, i) => { const from = to.clone().add(guard ? V(-dir * 320, 24, 70) : V(-dir * 320, 0, -170)), end = e.hit ? to : to.clone().add(V(dir * 420, 0, 0)), time = e.hit ? .3 : .6; if (w.kind === 'beam') { if (!i) ray(fx, from, end, big * .8, color, .7); } else if (w.kind === 'missile') missile(fx, from, end, big * .7, color, time + .15, V(0, 30, i % 2 ? 20 : -20)); else shell(fx, from, end, big * .75, color, time); });
     await this.wait(w.kind === 'beam' ? .12 : w.kind === 'missile' ? .4 : .28); if (this.skip) return;
     if (!e.hit) { play('miss', r, dir * .3); this.hud.damage(T.u, e, this.on2d(home, r)); }
     else {
+      if (guard) { flash(fx, guard.point, r * .4, 0x58b8ff, .35); if (e.dead) guard.burst(fx, wait, .9, this.puffs(46)); else guard.flare(wait, brief ? .6 : 1.3); }
       t.look.hurt(e.hp / T.u.maxHp); spots.forEach((q, i) => tween(i * .045).then(() => { if (this.skip) return; impact(fx, q, V(-dir * .55, .6, .4), r * .42, i % 2 ? 0xffb060 : color, cost); if (cost > .3) fireball(fx, q, r * .16 * (.6 + cost), { n: this.puffs(9), seconds: 1.1, smoke: .35 }); }));
       this.lamp(spots[0].clone().add(V(-dir * r * .2, r * .2, r * .35)), 0xffa860, r * r * 1.5 * cost, .9); this.jolt(1 + 2.4 * cost); play('hit', r, dir * .3, e.crit); this.hud.damage(T.u, e, this.on2d(spots[0], r)); this.wait(.4, k => { p.x = home.x + dir * r * .12 * Math.sin(k * Math.PI); });
       if (!brief) { this.pace = .12; await this.wait(.02); this.pace = 1; }   // the blow holds for a moment
