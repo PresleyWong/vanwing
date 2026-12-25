@@ -1,0 +1,46 @@
+{
+ "name": "Moonbase",
+ "brief": "Raiders have come to wreck a lunar base, and the people inside have nowhere to go. Stand between them. Craters hide a ship from shots fired from far away.",
+ "goal": "Destroy every Raider. Protect the base",
+ "limits": "You lose if the base is destroyed or all your ships are",
+ "look": "moon",
+ "base": 18000,
+ "reward": 5200,
+ "module": "plating",
+ "legend": "Each letter is one tile:  . open   # crag (blocked)   c crater (cover from 3 or more tiles away)   m the base (blocked; its hull is base above)   + supply pad",
+ "map": [
+  "............",
+  "..c......#..",
+  "#....cc....c",
+  "...#......c.",
+  ".c.....c....",
+  "....c....#..",
+  ".#.....c...c",
+  "...c........",
+  "+....mm....+",
+  ".....mm.....",
+  "............"
+ ],
+ "starts": [[5, 6], [8, 7], [4, 9], [7, 9], [3, 8], [6, 7], [3, 10], [8, 10], [5, 10], [6, 10]],
+ "enemy": [
+  {"ship": "poseidon", "at": [6, 0]},
+  {"ship": "shrike", "at": [4, 2]},
+  {"ship": "shrike", "at": [7, 1]},
+  {"ship": "shrike", "at": [5, 0], "guard": "poseidon"},
+  {"ship": "vulture", "at": [1, 1]},
+  {"ship": "vulture", "at": [3, 1]},
+  {"ship": "corsair", "at": [8, 2]},
+  {"ship": "outrider", "at": [10, 1]}
+ ],
+ "layouts": [
+  {"map": ["............","..#......#..","c...c..c...c","..#.........","....#..#....","c..........c","..cc....cc..",".....c......","+......mm..+",".......mm...","............"],
+   "starts": [[6,6],[9,7],[5,9],[9,9],[4,8],[7,7],[4,10],[9,10],[6,10],[7,10]],
+   "enemy": [[3,1],[2,2],[7,1],[3,0],[0,1],[1,2],[8,2],[10,1]]},
+  {"map": ["............","c.#........c",".....c.c....","..#......c.#",".....cc.....",".#......#.c.","....c.c....c","........mm..","..+.+...mm..","............","............"],
+   "starts": [[5,6],[8,6],[4,9],[7,9],[3,8],[6,7],[3,10],[8,10],[5,10],[6,10]],
+   "enemy": [[2,0],[1,1],[4,2],[3,0],[1,2],[0,0],[4,1],[6,0]]},
+  {"map": ["............","c..#.c..#..c","............","c..c....c..#","...c....c...","#.....c....#","...c....c...","............","..+...mm.+..","......mm....","............"],
+   "starts": [[6,6],[9,7],[5,9],[8,9],[4,8],[7,7],[4,10],[9,10],[6,10],[7,10]],
+   "enemy": [[6,1],[2,1],[8,0],[5,0],[0,2],[4,2],[7,2],[11,0]]}
+ ]
+}

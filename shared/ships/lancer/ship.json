@@ -1,0 +1,91 @@
+{
+ "id": "lancer",
+ "name": "Brionac",
+ "livery": "Andesite",
+ "length": 100,
+ "metres": 300,
+ "size": [
+  38.176,
+  16.761,
+  100
+ ],
+ "radius": 54.172,
+ "glow": "#6fb6ff",
+ "engines": [
+  {
+   "pos": [
+    10.55,
+    -4.12,
+    -49.99
+   ],
+   "radius": 1.25
+  },
+  {
+   "pos": [
+    -10.55,
+    -4.12,
+    -49.99
+   ],
+   "radius": 1.25
+  },
+  {
+   "pos": [
+    2.25,
+    -3.85,
+    -25.87
+   ],
+   "radius": 0.65
+  },
+  {
+   "pos": [
+    -2.25,
+    -3.85,
+    -25.87
+   ],
+   "radius": 0.65
+  },
+  {
+   "pos": [
+    0,
+    -2.83,
+    -29.39
+   ],
+   "radius": 0.4
+  }
+ ],
+ "guns": [
+  {
+   "pos": [
+    7.05,
+    -4.5,
+    46.8
+   ],
+   "kind": "cannon"
+  },
+  {
+   "pos": [
+    -7.05,
+    -4.5,
+    46.8
+   ],
+   "kind": "cannon"
+  }
+ ],
+ "files": {
+  "high": {
+   "file": "high.glb",
+   "triangles": 128996,
+   "bytes": 4088520
+  },
+  "mid": {
+   "file": "mid.glb",
+   "triangles": 29998,
+   "bytes": 836092
+  },
+  "low": {
+   "file": "low.glb",
+   "triangles": 9998,
+   "bytes": 288216
+  }
+ }
+}

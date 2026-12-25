@@ -1,0 +1,1 @@
+{ "name": "vanwing", "private": true, "type": "module", "scripts": { "test": "node --test rules.test.js", "build": "node build.mjs", "preview": "node build.mjs && python3 serve.py 8101 --built" } }

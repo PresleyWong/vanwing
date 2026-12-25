@@ -1,0 +1,21 @@
+{
+  "name": "Vanwing: Fleet Commander",
+  "short_name": "Vanwing",
+  "description": "Turn-based space tactics. Command a fleet of 3D spaceships through 17 battles in space and on Earth.",
+  "lang": "en",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#05070b",
+  "theme_color": "#05070b",
+  "categories": ["games"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "screenshots": [
+    { "src": "icons/screen-wide.webp", "sizes": "1280x720", "type": "image/webp", "form_factor": "wide", "label": "A battle in space" },
+    { "src": "icons/screen-tall.webp", "sizes": "750x1334", "type": "image/webp", "form_factor": "narrow", "label": "A battle on a phone" }
+  ]
+}

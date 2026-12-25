@@ -1,0 +1,51 @@
+{
+ "name": "Low orbit",
+ "brief": "Two Talons are about to drop into the atmosphere and scatter mines over the cities below. Stop both in time. Gravity pulls every ship towards Earth, and ships that sink too low burn.",
+ "goal": "Destroy both Talons within 9 turns",
+ "limits": "You lose if all your ships are destroyed or you run out of turns",
+ "flip": false,
+ "look": "orbit",
+ "turns": 9,
+ "win": {"destroy": "talon"},
+ "reward": 5000,
+ "module": "scope",
+ "legend": "Each letter is one tile:  . open   # satellites (blocked)   g gravity (pulls a ship 1 tile right at the start of its turn; costs 2 to move left)   a top of the atmosphere (gravity, and burns)   + supply buoy",
+ "map": [
+  "........gggga",
+  "..#.....gggga",
+  "......#.gggga",
+  "...#....g#gga",
+  "........gggga",
+  "+....#..ggg+a",
+  "........gggga",
+  "..#.....g#gga",
+  "......#.gggga",
+  "........gggga",
+  "........gggga"
+ ],
+ "starts": [[6, 9], [5, 10], [8, 9], [4, 9], [3, 10], [6, 10], [7, 10], [4, 10], [5, 9], [7, 9]],
+ "enemy": [
+  {"ship": "talon", "at": [9, 1]},
+  {"ship": "talon", "at": [4, 0]},
+  {"ship": "shrike", "at": [8, 2], "guard": "talon"},
+  {"ship": "shrike", "at": [5, 3]},
+  {"ship": "poseidon", "at": [7, 4]},
+  {"ship": "tina", "at": [4, 1]},
+  {"ship": "manta", "at": [6, 3]},
+  {"ship": "corsair", "at": [4, 2]}
+ ],
+ "layouts": [
+  {"map": [".........ggga","...#.....#gga","..........gga","..........gga",".+...#.#.gg+a","..........gga",".#........g#a",".....#.#..gga","..........gga","..........gga","..........gga"],
+   "starts": [[6,9],[5,10],[8,9],[4,9],[3,10],[6,10],[7,10],[4,10],[5,9],[7,9]],
+   "enemy": [[7,1],[4,1],[7,2],[2,2],[7,3],[2,1],[4,2],[1,2]]},
+  {"map": [".........ggga","........ggg#a","........gggga","....#...gggga","#.#.....gggga","........ggg+a","#.#....#gggga","....#..ggg+ga",".......ggggga",".......ggggga","........gggga"],
+   "starts": [[6,9],[5,10],[7,10],[4,9],[3,10],[6,10],[4,10],[2,10],[5,9],[3,9]],
+   "enemy": [[8,1],[0,1],[6,2],[5,2],[3,3],[3,1],[5,4],[3,4]]},
+  {"map": ["..........gga",".#.#.....#gga","..........gga","#.....#..ggga","....#....ggga",".........g#ga","..+......ggga","+........gg#a","..........gga","..........gga","..........gga"],
+   "starts": [[6,9],[5,10],[8,9],[4,9],[3,10],[6,10],[7,10],[4,10],[5,9],[7,9]],
+   "enemy": [[8,0],[4,1],[7,2],[6,2],[6,4],[3,2],[5,3],[5,1]]},
+  {"map": [".........ggga",".#......#ggga",".........g#ga",".....#...ggga","..........#ga","+...#...#.gga","..........+ga","......#...gga","..........gga","..........gga",".........ggga"],
+   "starts": [[5,9],[4,10],[7,9],[3,9],[2,10],[5,10],[6,10],[3,10],[4,9],[6,9]],
+   "enemy": [[8,0],[2,0],[6,2],[2,4],[7,4],[1,2],[6,4],[1,3]]}
+ ]
+}

@@ -1,0 +1,91 @@
+{
+ "id": "scythe",
+ "name": "Scythe",
+ "livery": "Zinc",
+ "length": 34,
+ "metres": 102,
+ "size": [
+  21.593,
+  5.483,
+  34
+ ],
+ "radius": 20.324,
+ "glow": "#bcd8ff",
+ "engines": [
+  {
+   "pos": [
+    0,
+    0.04,
+    -16.1
+   ],
+   "radius": 0.75
+  },
+  {
+   "pos": [
+    2.1,
+    -0.87,
+    -15.2
+   ],
+   "radius": 0.55
+  },
+  {
+   "pos": [
+    -2.1,
+    -0.87,
+    -15.2
+   ],
+   "radius": 0.55
+  }
+ ],
+ "guns": [
+  {
+   "pos": [
+    4.51,
+    -1.03,
+    -0.85
+   ],
+   "kind": "gun"
+  },
+  {
+   "pos": [
+    -4.51,
+    -1.03,
+    -0.85
+   ],
+   "kind": "gun"
+  },
+  {
+   "pos": [
+    4.84,
+    -1.12,
+    -2.05
+   ],
+   "kind": "gun"
+  },
+  {
+   "pos": [
+    -4.84,
+    -1.12,
+    -2.05
+   ],
+   "kind": "gun"
+  }
+ ],
+ "files": {
+  "high": {
+   "file": "high.glb",
+   "triangles": 2609,
+   "bytes": 1268716
+  },
+  "mid": {
+   "file": "mid.glb",
+   "triangles": 2609,
+   "bytes": 236312
+  },
+  "low": {
+   "file": "low.glb",
+   "triangles": 2609,
+   "bytes": 112008
+  }
+ }
+}

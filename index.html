@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vanwing: Fleet Commander, a turn-based space tactics game in the browser</title>
+<meta name="description" content="Free turn-based space tactics in the browser. Command a fleet of 3D spaceships through 17 battles in space and on Earth. Works offline on computer and phone.">
+<meta name="theme-color" content="#05070b">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="Vanwing">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Vanwing: Fleet Commander">
+<meta property="og:description" content="Free turn-based space tactics in the browser: 12 ships, 17 battles, no account, works offline.">
+<!-- site address: build.mjs writes the canonical link and the share picture here -->
+<link href="shared/vendor/fonts/fonts.css" rel="stylesheet">
+<link href="style.css" rel="stylesheet">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":["VideoGame","WebApplication"],"name":"Vanwing: Fleet Commander","description":"Turn-based space tactics: command a fleet of painted 3D spaceships on a grid map, with four ship classes, four ship roles, space and air grades, guns, beams and missiles that suit different ship classes, plus energy, terrain, minefields, a carrier boss, an ambush in a graveyard of dead warships, a race against gravity in Earth orbit, the defence of a lunar base, an escort to a space colony through solar flares, a battle inside the colony, a space fortress with turrets and an energy field, a final battle in an alien dimension with jump gates and ion storms, battles on Earth over a city, a jungle, the tundra, a desert, a naval base, a mountain pass, a volcanic island and a stormy ocean, counterattacks, ship upgrades and swappable modules.","genre":["Turn-based tactics","Strategy"],"gamePlatform":"Web browser","applicationCategory":"GameApplication","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"operatingSystem":"Any","playMode":"SinglePlayer","inLanguage":"en"}
+</script>
+<script type="importmap">{"imports":{"three":"./shared/vendor/three/build/three.module.js","three/addons/":"./shared/vendor/three/examples/jsm/"}}</script>
+</head>
+<body>
+<div id="stage"></div>
+<div id="tags" aria-hidden="true"></div>
+<div id="top" hidden><div><b id="phase"></b><span id="earned"></span><span id="goal"></span></div><nav id="strip" aria-label="Your ships"></nav><div id="tools"><button id="pilot" aria-pressed="false" aria-label="Auto play"><svg class="icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M4.500 3v10l8-5z"/></svg><span>Auto play off</span></button><button id="more" type="button" aria-expanded="false" aria-controls="options" aria-label="Settings and leaving the battle"><svg class="icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 4.500h11M2.500 8h11M2.500 11.500h11"/></svg></button><div id="options"><button class="sound" type="button"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path class="box" d="M4 9.5h3.5L12 5.5v13l-4.500-4H4z"/><path class="w1" d="M15 9.500a3.500 3.500 0 0 1 0 5"/><path class="w2" d="M17.500 7a7 7 0 0 1 0 10"/><path class="x" d="m15.500 9.500 5 5m0-5-5 5"/></svg><span>Sound on</span></button><button id="auto" aria-pressed="false" aria-label="Quick defence"><svg class="icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.500 2.500h11v5c0 3.500-3 5.500-5.500 6.500-2.500-1-5.500-3-5.500-6.500z"/></svg><span>Quick defence off</span></button><button id="lines" aria-pressed="true" aria-label="Grid"><svg class="icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.500 2.500h11v11h-11zM6.200 2.500v11M9.800 2.500v11M2.500 6.200h11M2.500 9.800h11"/></svg><span>Grid on</span></button><button class="gear" type="button"><svg class="icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 3h12v8H2zM5.500 13.500h5M8 11v2.500"/></svg><span>Graphics: High</span></button><button id="scenes" type="button">Scenes: full</button><button id="menu">Leave battle</button></div><button id="end" class="main">End turn</button></div></div>
+<section id="panel" aria-label="Orders" hidden></section>
+<div id="ring" aria-hidden="true" hidden></div>
+<div id="guide" hidden><p role="status"></p><button type="button">Skip hints</button></div>
+<div id="note" role="status"></div>
+<div id="duel" hidden><div id="duelTop"><div class="side" id="dl"></div><div class="side" id="dr"></div></div><p id="call"></p><small>Tap to skip</small></div>
+<div id="opening" hidden><div class="words"><h2></h2><p class="when"></p><p class="aim"></p></div><small id="skip"></small><button id="abort" type="button">Back to battles</button></div>
+<main id="start">
+  <div id="hero">
+    <div class="sets"><button class="sound" type="button"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path class="box" d="M4 9.5h3.5L12 5.5v13l-4.500-4H4z"/><path class="w1" d="M15 9.500a3.500 3.500 0 0 1 0 5"/><path class="w2" d="M17.500 7a7 7 0 0 1 0 10"/><path class="x" d="m15.500 9.500 5 5m0-5-5 5"/></svg><span>Sound on</span></button><button class="gear" type="button"><svg class="icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 3h12v8H2zM5.500 13.500h5M8 11v2.500"/></svg><span>Graphics: High</span></button></div>
+    <h1>Vanwing<span class="colon">:</span> <span>Fleet Commander</span></h1>
+    <p class="lead">Turn-based space tactics. Command a small fleet, one ship at a time, and hunt down the Raiders.</p>
+    <div class="berth" id="patrol" aria-hidden="true"></div>
+    <nav aria-label="Main menu"><div id="resume"></div><button id="fight" type="button">Choose a battle</button><button id="open" type="button">Upgrade ships<small>You have <b id="money">0 credits</b></small></button><button id="learn" type="button">How to play</button></nav>
+    <div id="app" hidden><p id="offline" role="status"></p><button id="update" type="button" hidden>Update the game</button><button id="install" type="button" hidden>Install the game</button></div>
+  </div>
+  <div id="more-below">
+  <h2 id="battles" tabindex="-1">Battles</h2>
+  <div id="levels"><p>Loading levels…</p></div>
+  <section>
+    <h2 id="help" tabindex="-1">How to play</h2>
+    <ol>
+      <li><b>Choose your ships.</b> Before each battle, pick which of your 12 ships to bring. You can bring as many as there are Raiders on the map. Your choice is remembered for each battle. Set the difficulty there too: <em>Easy</em> is for learning the game, and <em>Normal</em> has enemies at full strength and pays 50% more, both for winning and for each ship you destroy.</li>
+      <li><b>Move.</b> Tap one of your ships, on the map or in the row of pictures, then a blue tile. You can undo the move until you act.</li>
+      <li><b>Attack.</b> Pick a weapon, then a red target. Guns, beams and missiles suit different ships. You see the hit chance, the damage and the enemy's counterattack before you commit.</li>
+      <li><b>Defend.</b> When you are attacked, choose: <em>counter</em> shoots back, <em>evade</em> halves the hit chance, <em>guard</em> halves the damage. <em>Quick defence</em> answers for you, and still asks if a ship could be destroyed.</li>
+      <li><b>End turn.</b> The game asks once your last ship has acted. Choose <em>Not yet</em> to look around first, or press End turn at the top at any time. The enemy then moves.</li>
+      <li><b>Auto play.</b> Want a rest? Press <em>Auto play</em> at the top and the computer plays your ships and answers attacks, turn after turn. Press it again to take over: you get control back when the ship that is acting has finished.</li>
+      <li><b>Upgrade.</b> Battles pay credits. Spend them on upgrades and modules before the next one.</li>
+    </ol>
+    <p class="keys">Prefer to learn while playing? In the guided battle, short hints show you each step in Raiders’ nest. You can turn them off at any time.</p>
+    <button id="coach" type="button">Play the guided battle</button>
+    <h2>Credits and upgrades</h2>
+    <p class="keys">You are paid for winning and for each enemy ship you destroy, and you keep the ship money even if you lose. Tap an enemy to see its reward. The top of the screen shows what you have earned from destroyed ships, and it is paid when the battle ends. A battle you have already won pays half its reward. Scythes launched by Andromeda pay nothing. Each upgrade has 5 levels, costing 300, 500, 800, 1,200 and 1,700 credits.</p>
+    <table>
+      <thead><tr><th scope="col">Upgrade</th><th scope="col">Each level gives</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Hull</th><td>+6% hull</td></tr>
+        <tr><th scope="row">Armor</th><td>+40 armor, which is taken off the power of every hit</td></tr>
+        <tr><th scope="row">Engine</th><td>+2 evade. Level 5 also adds 1 to movement</td></tr>
+        <tr><th scope="row">Aim</th><td>+2% to hit and +1% critical</td></tr>
+        <tr><th scope="row">Weapons</th><td>+3% power for all its weapons</td></tr>
+      </tbody>
+    </table>
+    <h2>Modules</h2>
+    <p class="keys">Fighters have 2 module slots, corvettes 3, frigates and capital ships 4. Buy modules, or win one the first time you win a battle. You can move them between ships for free, but not during a battle. A ship can carry only one of each kind.</p>
+    <table>
+      <thead><tr><th scope="col">Module</th><th scope="col">What it does</th><th scope="col">Credits</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Repair kit</th><td>Restores 8% hull at the start of each turn</td><td>1,500</td></tr>
+        <tr><th scope="row">Long scope</th><td>+1 range for weapons that reach 2 tiles or more</td><td>3,000</td></tr>
+        <tr><th scope="row">Booster</th><td>+1 movement</td><td>1,500</td></tr>
+        <tr><th scope="row">Heavy plating</th><td>+150 armor, but −1 movement</td><td>1,200</td></tr>
+        <tr><th scope="row">Gyro mount</th><td>Heavy weapons can fire after moving. Fits Brionac and Fafnir</td><td>2,500</td></tr>
+        <tr><th scope="row">Nebula sensor</th><td>+5% to hit, and nebula does not hide ships from it</td><td>1,000</td></tr>
+        <tr><th scope="row">Energy cell</th><td>+60 energy</td><td>800</td></tr>
+        <tr><th scope="row">Mine shield</th><td>Mines do no damage. Flares, vents, fuel explosions and breaches do half</td><td>800</td></tr>
+        <tr><th scope="row">Targeting computer</th><td>+10% to hit and +5% critical</td><td>2,000</td></tr>
+        <tr><th scope="row">Side thrusters</th><td>+10 evade. Fighters and corvettes only</td><td>1,500</td></tr>
+        <tr><th scope="row">Afterburner</th><td>+2 movement, but −100 armor. Fighters and corvettes only</td><td>2,500</td></tr>
+        <tr><th scope="row">Energy barrier</th><td>Every hit does 200 less damage and costs 10 energy</td><td>2,000</td></tr>
+        <tr><th scope="row">Composite armor</th><td>+10% hull and +60 armor</td><td>2,000</td></tr>
+        <tr><th scope="row">Solar panel</th><td>+20 energy at the start of each turn</td><td>800</td></tr>
+        <tr><th scope="row">Terrain adapter</th><td>Grade A in both space and air</td><td>2,500</td></tr>
+        <tr><th scope="row">Emergency repair</th><td>Once per battle, restores 40% hull without using the ship’s turn</td><td>3,000</td></tr>
+        <tr><th scope="row">Ace core</th><td>+1 movement, +10% to hit and +10 evade</td><td>Won in the last battle</td></tr>
+      </tbody>
+    </table>
+    <h2>Ship classes</h2>
+    <p class="keys">Every ship belongs to one of four classes, by its length (Manta, which is much wider than it is long, by its width). A higher class has more hull. Each class does 15% more damage to one other class, with every weapon.</p>
+    <table>
+      <thead><tr><th scope="col">Class</th><th scope="col">Length</th><th scope="col">Strong against</th><th scope="col">Your ships</th><th scope="col">Raiders</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Fighter</th><td>Up to 120 m</td><td>Capital ships</td><td>Dart, Gladius, Harrier</td><td>Scythe, Vulture</td></tr>
+        <tr><th scope="row">Corvette</th><td>121 to 180 m</td><td>Fighters</td><td>Origin</td><td>Corsair, Outrider, Shrike, Siren, Talon, Tina</td></tr>
+        <tr><th scope="row">Frigate</th><td>181 to 260 m</td><td>Corvettes</td><td>Fafnir, Magister, Paladin, Valkyrie</td><td>Manta</td></tr>
+        <tr><th scope="row">Capital ship</th><td>Over 260 m, and bosses</td><td>Frigates</td><td>Brionac, Democles, Galactica, Pegasus</td><td>Andromeda, Poseidon</td></tr>
+      </tbody>
+    </table>
+    <h2>Which weapon to use</h2>
+    <table>
+      <thead><tr><th scope="col">Weapon</th><th scope="col">Fighter</th><th scope="col">Corvette</th><th scope="col">Frigate</th><th scope="col">Capital ship</th></tr></thead>
+      <tbody>
+        <tr><th scope="row"><span class="kind shell">Gun</span></th><td class="strong">▲ +10% to hit</td><td>Even</td><td>Even</td><td class="weak">▼ −20% damage</td></tr>
+        <tr><th scope="row"><span class="kind beam">Beam</span></th><td class="weak">▼ −15% to hit</td><td>Even</td><td>Even</td><td class="strong">▲ +20% damage</td></tr>
+        <tr><th scope="row"><span class="kind missile">Missile</span></th><td>Even</td><td class="strong">▲ +10% to hit</td><td>Even</td><td>Even</td></tr>
+      </tbody>
+    </table>
+    <p class="keys">Missiles cannot fire at a ship right next to you, but nebula does not hide ships from them. A ship's class is on its card.</p>
+    <h2>Ship roles</h2>
+    <table>
+      <thead><tr><th scope="col">Role</th><th scope="col">Ability</th><th scope="col">Ships</th></tr></thead>
+      <tbody>
+        <tr><th scope="row"><svg class="icon" viewBox="0 0 16 16" aria-hidden="true"><path d="m4 3 4 5-4 5m5-10 4 5-4 5"/></svg>Striker</th><td>Can move 2 tiles after attacking</td><td>Dart, Gladius, Harrier, Origin</td></tr>
+        <tr><th scope="row"><svg class="icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.500 2.500h11v5c0 3.500-3 5.500-5.500 6.500-2.500-1-5.500-3-5.500-6.500z"/></svg>Defender</th><td>Once a turn, takes a hit for a ship next to it, at half damage</td><td>Democles, Magister, Paladin</td></tr>
+        <tr><th scope="row"><svg class="icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1v4m0 6v4M1 8h4m6 0h4M8 7.900v.2"/></svg>Bombard</th><td>+15% to hit if it has not moved this turn</td><td>Brionac, Fafnir, Pegasus, Valkyrie</td></tr>
+        <tr><th scope="row"><svg class="icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10M3 8h10"/></svg>Support</th><td>Repairs a ship next to it</td><td>Galactica</td></tr>
+      </tbody>
+    </table>
+    <p class="keys">The icon beside each ship's name shows its role.</p>
+    <h2>Space and air grades</h2>
+    <p class="keys">Every ship has a grade for space and one for air, over a planet. Only the grade for the place you are fighting in counts. You see it when you choose your ships.</p>
+    <table>
+      <thead><tr><th scope="col">Grade</th><th scope="col">What it does</th></tr></thead>
+      <tbody>
+        <tr><th scope="row" class="gA">A</th><td>Its shots are 5% more likely to hit, and it is 5% harder to hit</td></tr>
+        <tr><th scope="row" class="gB">B</th><td>No change</td></tr>
+        <tr><th scope="row" class="gC">C</th><td>Its shots are 5% less likely to hit, it is 5% easier to hit, and it moves 1 tile less</td></tr>
+      </tbody>
+    </table>
+    <table>
+      <thead><tr><th scope="col">Ships</th><th scope="col">Space</th><th scope="col">Air</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Brionac, Democles, Fafnir, Galactica, Magister, Manta, Pegasus, Poseidon, Valkyrie</th><td class="gA">A</td><td class="gC">C</td></tr>
+        <tr><th scope="row">Dart, Gladius, Harrier, Origin, Scythe, Vulture</th><td class="gB">B</td><td class="gA">A</td></tr>
+        <tr><th scope="row">Corsair, Outrider, Paladin, Shrike, Siren, Talon, Tina</th><td class="gB">B</td><td class="gB">B</td></tr>
+        <tr><th scope="row">Andromeda</th><td class="gB">B</td><td class="gC">C</td></tr>
+      </tbody>
+    </table>
+    <h2>Enemy ships</h2>
+    <table>
+      <thead><tr><th scope="col">Ship</th><th scope="col">What it does</th><th scope="col">How to beat it</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Andromeda</th><td>Boss carrier. Launches up to 3 Scythes every second turn, 12 in all. In the last battle it comes back with cold beams that also take 40 energy from a ship they hit, and launches up to 2 Scythes at a time, 10 in all</td><td>Attack right after a launch: its open hangar takes 50% more damage. Beams work best</td></tr>
+        <tr><th scope="row">Corsair</th><td>The largest corvette and the fastest Raider. Its guns reach 3 tiles, and it backs away after it shoots</td><td>Stay close together so it cannot pick on one ship. Its armor is thin, so every weapon works</td></tr>
+        <tr><th scope="row">Manta</th><td>Long-range frigate. Its wing beams reach 6 tiles, but cannot fire after it moves or at a ship closer than 3 tiles</td><td>Get within 2 tiles, where only its weaker guns can hit you. Capital ships do extra damage</td></tr>
+        <tr><th scope="row">Outrider</th><td>Raiding corvette. Its rail lances reach 4 tiles, then it backs away</td><td>Get next to it: the lances cannot fire at a ship 1 tile away, and its other guns are weaker. Frigates do extra damage</td></tr>
+        <tr><th scope="row">Poseidon</th><td>Capital shield ship, found on many maps, and boss of the space fortress. Its energy field halves the damage it and ships within 2 tiles take</td><td>Draw the ships around it out of its field first, then use beams and fighters. At the space fortress, destroy every generator and the field falls</td></tr>
+        <tr><th scope="row">Scythe</th><td>Small, fast fighter. Attacks in packs, then backs away</td><td>Guns. It falls in one or two hits</td></tr>
+        <tr><th scope="row">Shrike</th><td>Rams ships next to it. Front armor halves damage</td><td>Get behind it, for +50% damage. It turns to face any ship it shoots at, so draw its fire with one ship and strike with another</td></tr>
+        <tr><th scope="row">Siren</th><td>Support corvette. Raiders within 2 tiles are 10% more likely to hit, and its beam takes 30 energy from its target</td><td>Destroy it first. Frigates and missiles work best</td></tr>
+        <tr><th scope="row">Talon</th><td>Slow corvette. Drops 2 mines each turn, up to 6</td><td>Frigates and missiles. Destroy it and all its mines switch off</td></tr>
+        <tr><th scope="row">Tina</th><td>Repair corvette. Restores 1,500 hull (1,130 on Easy) to a Raider next to it</td><td>Destroy it early, or its friends keep coming back. Frigates and missiles work best</td></tr>
+        <tr><th scope="row">Vulture</th><td>Fighter with the hardest-hitting guns of its class, but only up to 2 tiles. Backs away after it shoots</td><td>Guns. Keep 3 tiles away and let it come to you</td></tr>
+      </tbody>
+    </table>
+    <p class="keys">On the map, a white bar marks a Shrike's front and an amber bar its weak rear. The tiles under Andromeda glow amber while its hangar is open. A blue dome covers Poseidon while its field is up, with a line of light from each generator.</p>
+    <h2>The map</h2>
+    <dl>
+      <dt style="--c:#9a6ae0">Nebula</dt><dd>Costs 2 to enter and makes a ship 15% harder to hit, except with missiles.</dd>
+      <dt style="--c:#8b7a6c">Asteroids</dt><dd>Block the way.</dd>
+      <dt style="--c:#868c92">Wreckage</dt><dd>In the ship graveyard. Costs 2 to enter and makes a ship 20% harder to hit, for every weapon. Raiders may be hiding in it. Large dead hulls block the way.</dd>
+      <dt style="--c:#3f6fd0">Gravity</dt><dd>In low orbit, marked with blue arrows. A ship that starts its turn there is first pulled one tile towards Earth, to the right, unless something is in the way. Moving left costs 2, any other way costs 1. It pulls enemies too.</dd>
+      <dt style="--c:#ffa040">Top of the atmosphere</dt><dd>In low orbit, the orange tiles. A ship that starts its turn there, or is pulled there, burns for 800 hull, though this never destroys it.</dd>
+      <dt style="--c:#c9ced3">Satellites</dt><dd>Block the way.</dd>
+      <dt style="--c:#a9a49c">Craters</dt><dd>On the moon. Cost 2 to enter. The rim makes a ship 25% harder to hit from 3 or more tiles away, for every weapon. Closer ships see in.</dd>
+      <dt style="--c:#5b554d">Crags</dt><dd>On the moon. They block the way.</dd>
+      <dt style="--c:#4f9be0">Lunar base</dt><dd>You must protect it. Raiders in range can fire on it instead of on a ship, and never miss. It cannot shoot back or be repaired, and if its hull runs out you lose. Tap it to see which Raiders can reach it.</dd>
+      <dt style="--c:#54e0a0">Docking ports</dt><dd>At the space colony. They open on turn 5, when their lights turn from red to green. Move Origin onto one and choose Dock to win the battle.</dd>
+      <dt style="--c:#ffb84a">Solar flare</dt><dd>At the space colony. A flare sweeps the map at the start of turns 3, 6, 9 and so on. Every ship of both sides loses 500 hull and 60 energy, unless it is in the shade. It never destroys a ship. The top of the screen warns you.</dd>
+      <dt style="--c:#86b4ff">Shade</dt><dd>The dark tiles with a blue edge behind each sun mirror. Solar flares do not reach them. The mirrors block the way.</dd>
+      <dt style="--c:#5d8fb8">Windows</dt><dd>The dark glass strips inside the colony. A shot from either side that misses a ship over a window breaks it. If 4 windows break, the colony loses its air and you lose the battle. The top of the screen counts them.</dd>
+      <dt style="--c:#ff5a34">Breach</dt><dd>A broken window. At the start of its turn, a ship within 2 tiles is dragged one tile closer. If it starts its turn in the breach, or is dragged into it, it loses 600 hull. This never destroys a ship. Towers, mines and other ships can hold it in place.</dd>
+      <dt style="--c:#58d0ff">Generators</dt><dd>In the space fortress. They power Poseidon's energy field. Shoot them: a shot never misses, but uses the ship's turn. They block the way, even when destroyed.</dd>
+      <dt style="--c:#ff5a4e">Turrets</dt><dd>In the space fortress. At the end of the enemy turn, each fires at your nearest ship within 3 tiles for 700 damage (420 on Easy). It never misses, but cannot destroy a ship. You can shoot turrets too.</dd>
+      <dt style="--c:#ffc23d">Jump gates</dt><dd>In the last battle. Two gates with the same number and color are joined: going from one to the other costs 1 move, however far apart they are. Enemies use them too. A ship standing on a gate keeps the other side from coming through.</dd>
+      <dt style="--c:#e2f48a">Ion storm</dt><dd>In the last battle. Costs 2 to enter and makes a ship 15% harder to hit, but no beam can be fired from inside it.</dd>
+      <dt style="--c:#8b9299">Fortress walls</dt><dd>Block the way.</dd>
+      <dt style="--c:#54e0a0">Supply buoy</dt><dd>Restores hull and energy to a ship that starts its turn there.</dd>
+      <dt style="--c:#c9b79a">City blocks</dt><dd>Ships fly between the buildings: costs 2 to enter and makes a ship 15% harder to hit, for every weapon.</dd>
+      <dt style="--c:#7fb2cc">City towers</dt><dd>Block the way. One turns see-through when a ship is behind it.</dd>
+      <dt style="--c:#35e89a">Landing pad</dt><dd>Repairs like a supply buoy.</dd>
+      <dt style="--c:#5fa060">Houses, parks, river</dt><dd>Open. Ships fly over them.</dd>
+      <dt style="--c:#466a40">Tall jungle</dt><dd>Costs 2 to enter and makes a ship 20% harder to hit from 2 or more tiles away. A ship right next to it sees it clearly.</dd>
+      <dt style="--c:#a9d6ea">Freezing mist</dt><dd>In the tundra. Costs 2 to enter and makes a ship 20% harder to hit, for every weapon. A ship that starts its turn there loses 15 energy instead of gaining it.</dd>
+      <dt style="--c:#b18450">Sandstorm</dt><dd>In the desert. Costs 2 to enter and makes a ship 30% harder to hit with beams. Guns and missiles are not affected.</dd>
+      <dt style="--c:#d9962e">Fuel tanks</dt><dd>At the naval base. Costs 2 to enter and makes a ship 15% harder to hit, for every weapon. But a shot that misses it there blows up the tanks: the ship loses 1,200 hull, though this never destroys it, and the tile is open from then on.</dd>
+      <dt style="--c:#9d978a">Ridge</dt><dd>In the mountains. Costs 2 to enter. A ship on it is 15% more likely to hit, with every weapon.</dd>
+      <dt style="--c:#ff7a24">Volcanic vent</dt><dd>On the island. Costs 2 to enter and makes a ship 20% harder to hit, for every weapon. A ship that starts its turn there burns for 800 hull, though this never destroys it.</dd>
+      <dt style="--c:#64747e">Squall</dt><dd>At sea. Costs 2 to enter and makes a ship 25% harder to hit with guns and missiles. Beams are not affected.</dd>
+      <dt style="--c:#b9b19c">Rock pillars, peaks, mesas, volcanoes, sea stacks</dt><dd>Block the way, like city towers. So do the naval base's cranes, control towers, radar domes and sea platforms.</dd>
+      <dt style="--c:#2c6880">Sea, piers, moored ships, runway</dt><dd>Open. Ships fly over them.</dd>
+      <dt style="--c:#ff5238">Mine</dt><dd>A ship of yours that enters stops there and loses 1,200 hull, or 720 on Easy. Shoot mines from a distance, or go around.</dd>
+    </dl>
+    <p class="keys">Battles on Earth start at a random time of day: morning, afternoon, evening or night. It changes only how the map looks.</p>
+    <p class="keys">In an ambush, some enemies start out of sight. Stop a ship within 2 tiles of one to find it on your own turn, so you can shoot first. If you don't, it comes out at the start of the enemy's turn once you are within 4 tiles, and strikes at once. By turn 5 they all come out.</p>
+    <p class="keys">Two battles have a turn limit: Eye of the storm (10 turns) and Low orbit (9 turns). If you run out of turns, you lose. The turn is shown at the top left.</p>
+    <p class="keys">In a city battle you earn a city bonus for a win. Each shot that misses a ship among buildings, yours or the enemy's, hits the city and takes 150 credits off it.</p>
+    <p class="keys">Keyboard: arrows move the cursor, Enter selects, Esc goes back, N jumps to the next ready ship, A turns auto play on or off, G shows or hides the grid, M changes the sound. Drag to move the map, scroll or pinch to zoom.</p>
+  </section>
+  <p class="keys">Dart 3D model by Herminio Nieves, repainted.</p>
+</div>
+</main>
+<section id="team" aria-labelledby="mission" hidden>
+  <header><button id="quit" type="button">Back to battles</button><button id="outfit" type="button">Upgrade ships</button></header>
+  <div class="berth" id="parade" aria-hidden="true"></div>
+  <h1 id="mission"></h1>
+  <div id="advice" hidden><p><b>Your first battle?</b> Tap the ships you want below, then press Start battle. More ships make it easier, and it helps to mix the roles. Hints in the battle show you the rest.</p><button id="alone" type="button">Skip hints</button></div>
+  <p class="keys" id="brief"></p>
+  <h2>Enemy</h2>
+  <ul id="foes"></ul>
+  <p class="keys" id="match"></p>
+  <h2 id="level">Difficulty</h2>
+  <div id="ease" role="group" aria-labelledby="level"><button id="easy" type="button">Easy</button><button id="normal" type="button">Normal <small>+50% pay</small></button><p id="hard" role="status"></p></div>
+  <h2>Your ships</h2>
+  <p class="keys" id="absent" hidden></p>
+  <div id="roster"></div>
+  <p class="keys" id="overwrite" hidden>Starting this battle replaces your saved one.</p>
+  <footer><p id="count" role="status"></p><button id="go" type="button" class="main">Start battle</button></footer>
+</section>
+<section id="hangar" aria-label="Upgrade ships" hidden>
+  <header><button id="leave" type="button">Back to battles</button><p role="status">You have <b id="wallet"></b></p></header>
+  <h1>Upgrade ships</h1>
+  <p class="keys" id="later" hidden>Your saved battle keeps the upgrades and modules it started with. New ones count from the next battle.</p>
+  <div class="yard"><nav id="crew" aria-label="Your ships"></nav><div class="berth" id="dock" aria-hidden="true"></div><div id="bay"></div></div>
+</section>
+<noscript>This game needs JavaScript and WebGL.</noscript>
+<script type="module" src="app.js"></script>
+<script type="module" src="main.js"></script>
+</body>
+</html>

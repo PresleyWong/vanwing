@@ -1,0 +1,75 @@
+{
+ "id": "manta",
+ "name": "Manta",
+ "livery": "Lagoon",
+ "length": 40,
+ "metres": 120,
+ "size": [
+  85.705,
+  11.781,
+  40
+ ],
+ "radius": 47.655,
+ "glow": "#ffd3c9",
+ "engines": [
+  {
+   "pos": [
+    0,
+    0.35,
+    -20
+   ],
+   "radius": 1.2
+  },
+  {
+   "pos": [
+    12.6,
+    1.2,
+    -18.54
+   ],
+   "radius": 2.6
+  },
+  {
+   "pos": [
+    -12.6,
+    1.2,
+    -18.54
+   ],
+   "radius": 2.6
+  }
+ ],
+ "guns": [
+  {
+   "pos": [
+    25.3,
+    -0.92,
+    19.15
+   ],
+   "kind": "gun"
+  },
+  {
+   "pos": [
+    -25.3,
+    -0.92,
+    19.15
+   ],
+   "kind": "gun"
+  }
+ ],
+ "files": {
+  "high": {
+   "file": "high.glb",
+   "triangles": 128996,
+   "bytes": 4116340
+  },
+  "mid": {
+   "file": "mid.glb",
+   "triangles": 30000,
+   "bytes": 869312
+  },
+  "low": {
+   "file": "low.glb",
+   "triangles": 10000,
+   "bytes": 300608
+  }
+ }
+}

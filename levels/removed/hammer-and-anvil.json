@@ -1,0 +1,38 @@
+{
+ "name": "Hammer and Anvil",
+ "brief": "The siege ship Anvil is within range of the colony. Get past its escort and break it.",
+ "goal": "Destroy Anvil",
+ "limits": "You lose if Bastion is destroyed",
+ "reward": 2500, "module": "scope",
+ "win": { "destroy": "anvil" },
+ "lose": { "lost": "bastion" },
+ "map": [
+  "..............",
+  "....#....#....",
+  ".~~......~~~..",
+  ".~~..##...~~..",
+  "......#.......",
+  "..+........+..",
+  "....~~........",
+  ".#..~~~..##...",
+  ".##.......#.~~",
+  "............~~",
+  ".............."
+ ],
+ "player": [
+  { "ship": "bastion", "at": [6, 10] },
+  { "ship": "paladin", "at": [4, 9] },
+  { "ship": "lancer", "at": [8, 10] },
+  { "ship": "harrier", "at": [3, 8] },
+  { "ship": "mirage", "at": [9, 9] },
+  { "ship": "nave", "at": [7, 9] }
+ ],
+ "enemy": [
+  { "ship": "anvil", "at": [7, 0], "hold": true },
+  { "ship": "warship", "at": [6, 0], "guard": "anvil" },
+  { "ship": "corsair", "at": [3, 3] },
+  { "ship": "manta", "at": [8, 2], "hold": true },
+  { "ship": "gunship", "at": [8, 4] },
+  { "ship": "vulture", "at": [12, 3] }
+ ]
+}

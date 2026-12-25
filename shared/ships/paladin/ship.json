@@ -1,0 +1,115 @@
+{
+ "id": "paladin",
+ "name": "Paladin",
+ "livery": "Basalt",
+ "length": 70,
+ "metres": 210,
+ "size": [
+  26.125,
+  19.306,
+  70
+ ],
+ "radius": 38.585,
+ "glow": "#6fb6ff",
+ "engines": [
+  {
+   "pos": [
+    5,
+    -0.15,
+    -33.53
+   ],
+   "radius": 3
+  },
+  {
+   "pos": [
+    -5,
+    -0.15,
+    -33.53
+   ],
+   "radius": 3
+  },
+  {
+   "pos": [
+    10.5,
+    1.35,
+    -31.83
+   ],
+   "radius": 0.6
+  },
+  {
+   "pos": [
+    -10.5,
+    1.35,
+    -31.83
+   ],
+   "radius": 0.6
+  },
+  {
+   "pos": [
+    9,
+    -6,
+    -31.98
+   ],
+   "radius": 0.6
+  },
+  {
+   "pos": [
+    -9,
+    -6,
+    -31.98
+   ],
+   "radius": 0.6
+  }
+ ],
+ "guns": [
+  {
+   "pos": [
+    2.39,
+    -4.09,
+    35
+   ],
+   "kind": "cannon"
+  },
+  {
+   "pos": [
+    -2.39,
+    -4.09,
+    35
+   ],
+   "kind": "cannon"
+  },
+  {
+   "pos": [
+    2.38,
+    -0.5,
+    31.1
+   ],
+   "kind": "gun"
+  },
+  {
+   "pos": [
+    -2.38,
+    -0.5,
+    31.1
+   ],
+   "kind": "gun"
+  }
+ ],
+ "files": {
+  "high": {
+   "file": "high.glb",
+   "triangles": 129000,
+   "bytes": 4442700
+  },
+  "mid": {
+   "file": "mid.glb",
+   "triangles": 30000,
+   "bytes": 912696
+  },
+  "low": {
+   "file": "low.glb",
+   "triangles": 9992,
+   "bytes": 312384
+  }
+ }
+}

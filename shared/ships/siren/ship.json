@@ -1,0 +1,59 @@
+{
+ "id": "siren",
+ "name": "Siren",
+ "livery": "Brine",
+ "length": 42,
+ "metres": 126,
+ "size": [
+  29.55,
+  15.311,
+  42
+ ],
+ "radius": 26.794,
+ "glow": "#ffd3c9",
+ "engines": [
+  {
+   "pos": [
+    5.3,
+    0,
+    -19.6
+   ],
+   "radius": 1.9
+  },
+  {
+   "pos": [
+    -5.3,
+    0,
+    -19.6
+   ],
+   "radius": 1.9
+  }
+ ],
+ "guns": [
+  {
+   "pos": [
+    0,
+    -6.7,
+    20.6
+   ],
+   "kind": "gun"
+  }
+ ],
+ "files": {
+  "high": {
+   "file": "high.glb",
+   "triangles": 27560,
+   "bytes": 1985972
+  },
+  "mid": {
+   "file": "mid.glb",
+   "triangles": 27560,
+   "bytes": 665056
+  },
+  "low": {
+   "file": "low.glb",
+   "triangles": 10000,
+   "bytes": 292400
+  }
+ }
+}

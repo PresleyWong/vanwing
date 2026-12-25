@@ -1,0 +1,174 @@
+[
+ {
+  "id": "andromeda",
+  "name": "Andromeda",
+  "livery": "Wrack",
+  "length": 90,
+  "metres": 270,
+  "enemy": true
+ },
+ {
+  "id": "lancer",
+  "name": "Brionac",
+  "livery": "Andesite",
+  "length": 100,
+  "metres": 300
+ },
+ {
+  "id": "corsair",
+  "name": "Corsair",
+  "livery": "Driftwood",
+  "length": 60,
+  "metres": 180,
+  "enemy": true
+ },
+ {
+  "id": "gx7",
+  "name": "Dart",
+  "livery": "Scoria",
+  "length": 40,
+  "metres": 120
+ },
+ {
+  "id": "democles",
+  "name": "Democles",
+  "livery": "Dolerite",
+  "length": 92,
+  "metres": 276
+ },
+ {
+  "id": "warship",
+  "name": "Fafnir",
+  "livery": "Diorite",
+  "length": 74,
+  "metres": 222
+ },
+ {
+  "id": "warden",
+  "name": "Galactica",
+  "livery": "Syenite",
+  "length": 96,
+  "metres": 288
+ },
+ {
+  "id": "gladius",
+  "name": "Gladius",
+  "livery": "Schist",
+  "length": 38,
+  "metres": 114
+ },
+ {
+  "id": "harrier",
+  "name": "Harrier",
+  "livery": "Gabbro",
+  "length": 40,
+  "metres": 120
+ },
+ {
+  "id": "mundi",
+  "name": "Magister",
+  "livery": "Gneiss",
+  "length": 80,
+  "metres": 240
+ },
+ {
+  "id": "manta",
+  "name": "Manta",
+  "livery": "Lagoon",
+  "length": 40,
+  "metres": 120,
+  "enemy": true
+ },
+ {
+  "id": "origin",
+  "name": "Origin",
+  "livery": "Shale",
+  "length": 56,
+  "metres": 168
+ },
+ {
+  "id": "outrider",
+  "name": "Outrider",
+  "livery": "Sedge",
+  "length": 44,
+  "metres": 132,
+  "enemy": true
+ },
+ {
+  "id": "paladin",
+  "name": "Paladin",
+  "livery": "Basalt",
+  "length": 70,
+  "metres": 210
+ },
+ {
+  "id": "pegasus",
+  "name": "Pegasus",
+  "livery": "Cinder",
+  "length": 110,
+  "metres": 330
+ },
+ {
+  "id": "poseidon",
+  "name": "Poseidon",
+  "livery": "Kelp",
+  "length": 76,
+  "metres": 228,
+  "enemy": true
+ },
+ {
+  "id": "scythe",
+  "name": "Scythe",
+  "livery": "Zinc",
+  "length": 34,
+  "metres": 102,
+  "enemy": true
+ },
+ {
+  "id": "shrike",
+  "name": "Shrike",
+  "livery": "Lichen",
+  "length": 44,
+  "metres": 132,
+  "enemy": true
+ },
+ {
+  "id": "siren",
+  "name": "Siren",
+  "livery": "Brine",
+  "length": 42,
+  "metres": 126,
+  "enemy": true
+ },
+ {
+  "id": "talon",
+  "name": "Talon",
+  "livery": "Ash",
+  "length": 46,
+  "metres": 138,
+  "enemy": true
+ },
+ {
+  "id": "tina",
+  "name": "Tina",
+  "livery": "Tangle",
+  "length": 48,
+  "metres": 144,
+  "enemy": true
+ },
+ {
+  "id": "valkyrie",
+  "name": "Valkyrie",
+  "livery": "Hornfels",
+  "length": 82,
+  "metres": 246
+ },
+ {
+  "id": "vulture",
+  "name": "Vulture",
+  "livery": "Heath",
+  "length": 36,
+  "metres": 108,
+  "enemy": true
+ }
+]

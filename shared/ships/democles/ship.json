@@ -1,0 +1,131 @@
+{
+ "id": "democles",
+ "name": "Democles",
+ "livery": "Dolerite",
+ "length": 92,
+ "metres": 276,
+ "size": [
+  38.76,
+  26.642,
+  92
+ ],
+ "radius": 51.663,
+ "glow": "#6fb6ff",
+ "engines": [
+  {
+   "pos": [
+    3.35,
+    -4.35,
+    -43
+   ],
+   "radius": 1.4
+  },
+  {
+   "pos": [
+    -3.35,
+    -4.35,
+    -43
+   ],
+   "radius": 1.4
+  },
+  {
+   "pos": [
+    8.05,
+    -4.35,
+    -43
+   ],
+   "radius": 1.4
+  },
+  {
+   "pos": [
+    -8.05,
+    -4.35,
+    -43
+   ],
+   "radius": 1.4
+  },
+  {
+   "pos": [
+    2.35,
+    -1.25,
+    -43
+   ],
+   "radius": 0.7
+  },
+  {
+   "pos": [
+    -2.35,
+    -1.25,
+    -43
+   ],
+   "radius": 0.7
+  },
+  {
+   "pos": [
+    2.35,
+    -7.2,
+    -43
+   ],
+   "radius": 0.7
+  },
+  {
+   "pos": [
+    -2.35,
+    -7.2,
+    -43
+   ],
+   "radius": 0.7
+  }
+ ],
+ "guns": [
+  {
+   "pos": [
+    3,
+    -4.5,
+    45.5
+   ],
+   "kind": "beam"
+  },
+  {
+   "pos": [
+    -3,
+    -4.5,
+    45.5
+   ],
+   "kind": "beam"
+  },
+  {
+   "pos": [
+    15.9,
+    -3,
+    -1.2
+   ],
+   "kind": "missile"
+  },
+  {
+   "pos": [
+    -15.9,
+    -3,
+    -1.2
+   ],
+   "kind": "missile"
+  }
+ ],
+ "files": {
+  "high": {
+   "file": "high.glb",
+   "triangles": 86478,
+   "bytes": 3495928
+  },
+  "mid": {
+   "file": "mid.glb",
+   "triangles": 29955,
+   "bytes": 892132
+  },
+  "low": {
+   "file": "low.glb",
+   "triangles": 10000,
+   "bytes": 331352
+  }
+ }
+}

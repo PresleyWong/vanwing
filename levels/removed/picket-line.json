@@ -1,0 +1,32 @@
+{
+ "name": "Picket line",
+ "brief": "Raiders are crossing the belt. Stop all four before they reach the convoy.",
+ "goal": "Destroy every enemy ship",
+ "limits": "You lose if all your ships are destroyed",
+ "reward": 1500, "module": "booster",
+ "legend": "Each letter is one tile:  . open   # asteroids (blocked)   ~ nebula   + supply buoy",
+ "map": [
+  "............",
+  "....~~......",
+  "..#.~~...#..",
+  "..##.....#..",
+  ".....+..~~..",
+  ".~~....~~...",
+  ".~~.##......",
+  ".....#...#..",
+  "............",
+  "............"
+ ],
+ "player": [
+  { "ship": "paladin", "at": [5, 9] },
+  { "ship": "harrier", "at": [3, 8] },
+  { "ship": "mirage", "at": [8, 8] },
+  { "ship": "nave", "at": [6, 9] }
+ ],
+ "enemy": [
+  { "ship": "gunship", "at": [3, 1] },
+  { "ship": "vulture", "at": [8, 2] },
+  { "ship": "corsair", "at": [6, 1] },
+  { "ship": "manta", "at": [8, 0], "hold": true }
+ ]
+}

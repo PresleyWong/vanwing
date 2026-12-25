@@ -1,0 +1,5 @@
+dist/
+node_modules/
+__pycache__/
+# Close-up models, 72 MB. The game does not use them; forge.py export makes them again
+shared/ships/*/high.glb

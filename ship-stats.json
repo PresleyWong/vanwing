@@ -1,0 +1,74 @@
+{
+ "_notes": "power - target armor = damage. hit = 75 + aim + weapon hit - target evade - 3 per tile past the first. class is fighter, corvette, frigate or capital, by length: up to 120 m, 180 m, 260 m and longer (the bosses Andromeda and Poseidon are capital; Manta, more than twice as wide as it is long, goes by its width). Base hull (hp) follows class first and length second: no ship has more than one of a higher class, and in a class the longer ship has more; a test checks this. A ship does 15% more damage to the class it hunts: fighter to capital, corvette to fighter, frigate to corvette, capital to frigate (PREY in rules.js). kind is shell (a gun: +10 hit on fighters, 20% less damage to capital ships), beam (-15 hit on fighters, 20% more damage to capital ships) or missile (+10 hit on corvettes, ignores nebula cover); the numbers are in MATCH in rules.js. range is [nearest, farthest]. heavy weapons cannot fire after moving. role is striker (moves 2 after attacking), defender (takes a hit for a ship next to it, at half damage, once a turn), bombard (+15 hit on its turn if it has not moved) or support (aura: extra hit for ships within 2 tiles; repair: hull restored to a ship next to it). kind ram has range 1, needs no gun and is even against every class. plates multiply the damage a ship takes from the front, the side and the rear. lays drops count mines a turn, up to max at a time, each doing power damage. launches sends out count ships every few turns, up to max at once and total in the battle; the open hangar then takes 50% more damage (HANGAR in rules.js). field is an energy field: this ship and its friends within range tiles take cut times the damage, as long as the fortress has a generator left (or has none at all). drain is energy a hit also takes from its target. forms are other versions of the same ship: a form replaces some of its numbers, and form in a level file picks it. extent is the ship's length on the map if it should be bigger than others of its class. grades are A, B or C in space and in air (over a planet): A is +5 to hit and 5 harder to hit, C the opposite and 1 less move (GRADES in rules.js). mount picks which guns in the ship's ship.json the shots leave from.",
+ "paladin": { "role": "defender", "class": "frigate", "grades": { "space": "B", "air": "B" }, "hp": 7200, "en": 160, "move": 4, "armor": 950, "evade": 2, "aim": 5, "weapons": [
+  { "name": "Twin cannons", "kind": "beam", "mount": ["cannon"], "power": 2900, "range": [2, 4], "en": 25, "hit": 0 },
+  { "name": "Nose guns", "kind": "shell", "mount": ["gun"], "power": 2050, "range": [1, 2], "en": 0, "hit": 10 } ] },
+ "lancer": { "role": "bombard", "class": "capital", "grades": { "space": "A", "air": "C" }, "hp": 8800, "en": 180, "move": 4, "armor": 800, "evade": 2, "aim": 10, "weapons": [
+  { "name": "Lance cannons", "kind": "beam", "mount": ["cannon"], "power": 3500, "range": [3, 6], "en": 45, "hit": 10, "heavy": true },
+  { "name": "Quick pulse", "kind": "shell", "mount": ["cannon"], "power": 2000, "range": [1, 3], "en": 5, "hit": 5 } ] },
+ "harrier": { "role": "striker", "class": "fighter", "grades": { "space": "B", "air": "A" }, "hp": 4000, "en": 130, "move": 6, "armor": 450, "evade": 26, "aim": 12, "weapons": [
+  { "name": "Pod cannons", "kind": "shell", "mount": ["gun"], "power": 2350, "range": [1, 2], "en": 5, "hit": 10 },
+  { "name": "Long shot", "kind": "beam", "mount": ["gun"], "power": 2150, "range": [2, 4], "en": 20, "hit": 5 } ] },
+ "warship": { "role": "bombard", "class": "frigate", "grades": { "space": "A", "air": "C" }, "hp": 7400, "en": 180, "move": 3, "armor": 850, "evade": 0, "aim": 3, "weapons": [
+  { "name": "Prong cannons", "kind": "beam", "mount": ["cannon"], "power": 3000, "range": [2, 5], "en": 35, "hit": 0, "heavy": true },
+  { "name": "Side guns", "kind": "shell", "mount": ["gun"], "power": 2100, "range": [1, 3], "en": 0, "hit": 5 } ] },
+ "warden": { "role": "support", "class": "capital", "grades": { "space": "A", "air": "C" }, "hp": 8500, "en": 180, "move": 4, "armor": 850, "evade": 0, "aim": 4, "repair": 2200, "weapons": [
+  { "name": "Bow battery", "kind": "beam", "mount": ["gun"], "power": 2700, "range": [2, 4], "en": 25, "hit": 0 },
+  { "name": "Flak screen", "kind": "shell", "mount": ["gun"], "power": 2150, "range": [1, 3], "en": 0, "hit": 10 } ] },
+ "valkyrie": { "role": "bombard", "class": "frigate", "grades": { "space": "A", "air": "C" }, "hp": 7900, "en": 160, "move": 4, "armor": 750, "evade": 5, "aim": 5, "weapons": [
+  { "name": "Frost lance", "kind": "beam", "mount": ["gun"], "power": 2700, "range": [2, 5], "en": 30, "hit": 0 },
+  { "name": "Deck turrets", "kind": "shell", "mount": ["gun"], "power": 2250, "range": [1, 3], "en": 5, "hit": 5 } ] },
+ "democles": { "role": "defender", "class": "capital", "grades": { "space": "A", "air": "C" }, "hp": 8200, "en": 200, "move": 3, "armor": 1000, "evade": 0, "aim": 8, "weapons": [
+  { "name": "Missile racks", "kind": "missile", "mount": ["missile"], "power": 2750, "range": [2, 4], "en": 30, "hit": 0 },
+  { "name": "Sword beams", "kind": "beam", "mount": ["beam"], "power": 3000, "range": [1, 3], "en": 40, "hit": 5 } ] },
+ "mundi": { "role": "defender", "class": "frigate", "grades": { "space": "A", "air": "C" }, "hp": 7700, "en": 180, "move": 4, "armor": 950, "evade": 0, "aim": 5, "weapons": [
+  { "name": "Main battery", "kind": "shell", "mount": ["gun"], "power": 2550, "range": [1, 4], "en": 15, "hit": 0 },
+  { "name": "Bow cannon", "kind": "beam", "mount": ["beam"], "power": 2700, "range": [1, 3], "en": 30, "hit": 0 } ] },
+ "origin": { "role": "striker", "class": "corvette", "grades": { "space": "B", "air": "A" }, "hp": 5400, "en": 150, "move": 6, "armor": 600, "evade": 14, "aim": 6, "weapons": [
+  { "name": "Bow beam", "kind": "beam", "mount": ["beam"], "power": 2450, "range": [2, 3], "en": 20, "hit": 5 },
+  { "name": "Keel guns", "kind": "shell", "mount": ["gun"], "power": 2150, "range": [1, 2], "en": 5, "hit": 5 } ] },
+ "pegasus": {"role": "bombard", "class": "capital", "grades": {"space": "A", "air": "C"}, "hp": 9400, "en": 180, "move": 3, "armor": 800, "evade": 0, "aim": 3, "weapons": [
+  {"name": "Bow guns", "kind": "shell", "mount": ["gun"], "power": 2200, "range": [1, 3], "en": 0, "hit": 5},
+  {"name": "Pod battery", "kind": "beam", "mount": ["gun"], "power": 2500, "range": [3, 6], "en": 25, "hit": 0}
+ ]},
+ "gladius": { "role": "striker", "class": "fighter", "grades": { "space": "B", "air": "A" }, "hp": 3950, "en": 120, "move": 7, "armor": 400, "evade": 28, "aim": 10, "weapons": [
+  { "name": "Wing guns", "kind": "shell", "mount": ["gun"], "power": 2300, "range": [1, 2], "en": 0, "hit": 10 },
+  { "name": "Wingtip missiles", "kind": "missile", "mount": ["missile"], "power": 2100, "range": [2, 4], "en": 20, "hit": 0 } ] },
+ "gx7": { "role": "striker", "class": "fighter", "grades": { "space": "B", "air": "A" }, "hp": 4000, "en": 140, "move": 5, "armor": 550, "evade": 20, "aim": 6, "weapons": [
+  { "name": "Missile rack", "kind": "missile", "mount": ["missile"], "power": 2900, "range": [2, 3], "en": 35, "hit": 0 },
+  { "name": "Nose cannons", "kind": "shell", "mount": ["cannon"], "power": 2150, "range": [1, 2], "en": 0, "hit": 5 } ] },
+ "scythe": { "role": "striker", "class": "fighter", "grades": { "space": "B", "air": "A" }, "hp": 2600, "en": 100, "move": 6, "armor": 400, "evade": 16, "aim": 3, "weapons": [
+  { "name": "Wing guns", "kind": "shell", "mount": ["gun"], "power": 1900, "range": [1, 2], "en": 0, "hit": 0 } ] },
+ "shrike": { "role": "defender", "class": "corvette", "grades": { "space": "B", "air": "B" }, "hp": 5000, "en": 120, "move": 4, "armor": 700, "evade": 4, "aim": 2, "plates": { "front": 0.5, "rear": 1.5 }, "weapons": [
+  { "name": "Ramming run", "kind": "ram", "mount": [], "power": 3000, "range": [1, 1], "en": 20, "hit": 5 },
+  { "name": "Cheek guns", "kind": "shell", "mount": ["gun"], "power": 1900, "range": [1, 2], "en": 0, "hit": 0 } ] },
+ "talon": { "role": "support", "class": "corvette", "grades": { "space": "B", "air": "B" }, "hp": 5200, "en": 160, "move": 2, "armor": 750, "evade": 0, "aim": 0, "lays": { "count": 2, "max": 6, "power": 1200 }, "weapons": [
+  { "name": "Nose guns", "kind": "shell", "mount": ["gun"], "power": 2100, "range": [1, 3], "en": 0, "hit": 5 } ] },
+ "corsair": { "role": "striker", "class": "corvette", "grades": { "space": "B", "air": "B" }, "hp": 5600, "en": 140, "move": 7, "armor": 500, "evade": 12, "aim": 3, "weapons": [
+  { "name": "Ion bolts", "kind": "shell", "mount": ["assumed"], "power": 2000, "range": [1, 3], "en": 5, "hit": 0 } ] },
+ "vulture": {"role": "striker", "class": "fighter", "grades": {"space": "B", "air": "A"}, "hp": 3900, "en": 130, "move": 6, "armor": 500, "evade": 20, "aim": 8, "weapons": [
+  {"name": "Claw guns", "kind": "shell", "mount": ["gun"], "power": 2300, "range": [1, 2], "en": 5, "hit": 5}
+ ]},
+ "outrider": {"role": "striker", "class": "corvette", "grades": {"space": "B", "air": "B"}, "hp": 4400, "en": 130, "move": 6, "armor": 450, "evade": 22, "aim": 8, "weapons": [
+  {"name": "Rail lances", "kind": "beam", "mount": ["gun"], "power": 2250, "range": [2, 4], "en": 20, "hit": 5},
+  {"name": "Snap shots", "kind": "shell", "mount": ["gun"], "power": 1950, "range": [1, 2], "en": 0, "hit": 0}
+ ]},
+ "siren": {"role": "support", "class": "corvette", "grades": {"space": "B", "air": "B"}, "hp": 4200, "en": 150, "move": 5, "armor": 500, "evade": 18, "aim": 4, "aura": 10, "weapons": [
+  {"name": "Siren song", "kind": "beam", "mount": ["gun"], "power": 2000, "range": [1, 3], "en": 10, "hit": 5, "drain": 30}
+ ]},
+ "manta": { "role": "bombard", "class": "frigate", "grades": { "space": "A", "air": "C" }, "hp": 8050, "en": 180, "move": 3, "armor": 800, "evade": 0, "aim": 3, "weapons": [
+  { "name": "Wing beams", "kind": "beam", "mount": ["gun"], "power": 3000, "range": [3, 6], "en": 35, "hit": 0, "heavy": true },
+  { "name": "Wing guns", "kind": "shell", "mount": ["gun"], "power": 2200, "range": [1, 3], "en": 0, "hit": 5 } ] },
+ "poseidon": { "role": "defender", "class": "capital", "grades": { "space": "A", "air": "C" }, "extent": 14, "hp": 14000, "en": 240, "move": 2, "armor": 950, "evade": 0, "aim": 2, "field": { "cut": 0.5, "range": 2 }, "weapons": [
+  { "name": "Trident beams", "kind": "beam", "mount": ["beam"], "power": 3200, "range": [2, 5], "en": 30, "hit": 5 },
+  { "name": "Deck guns", "kind": "shell", "mount": ["gun"], "power": 2400, "range": [1, 3], "en": 0, "hit": 5 } ] },
+ "tina": { "role": "support", "class": "corvette", "grades": { "space": "B", "air": "B" }, "hp": 5300, "en": 140, "move": 5, "armor": 600, "evade": 10, "aim": 3, "repair": 1500, "weapons": [
+  { "name": "Bow beam", "kind": "beam", "mount": ["beam"], "power": 2100, "range": [2, 4], "en": 20, "hit": 0 },
+  { "name": "Wing guns", "kind": "shell", "mount": ["gun"], "power": 1900, "range": [1, 2], "en": 0, "hit": 0 } ] },
+ "andromeda": { "role": "support", "class": "capital", "grades": { "space": "B", "air": "C" }, "extent": 18, "hp": 22000, "en": 240, "move": 1, "armor": 1000, "evade": 0, "aim": 0, "launches": { "ship": "scythe", "count": 3, "every": 2, "max": 6, "total": 12 }, "weapons": [
+  { "name": "Bow lance", "kind": "beam", "mount": ["beam"], "power": 3400, "range": [2, 5], "en": 30, "hit": 5 },
+  { "name": "Boom guns", "kind": "shell", "mount": ["gun"], "power": 2600, "range": [1, 3], "en": 0, "hit": 5 } ],
+  "forms": { "last": { "extent": 20, "hp": 22000, "en": 300, "armor": 950, "evade": 5, "aim": 9, "launches": { "ship": "scythe", "count": 2, "every": 2, "max": 5, "total": 10 }, "weapons": [
+   { "name": "Cold lance", "kind": "beam", "mount": ["beam"], "power": 3300, "range": [2, 5], "en": 30, "hit": 5, "drain": 40 },
+   { "name": "Boom guns", "kind": "shell", "mount": ["gun"], "power": 2600, "range": [1, 3], "en": 0, "hit": 5 } ] } } }
+}

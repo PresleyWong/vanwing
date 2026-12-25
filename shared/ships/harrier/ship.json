@@ -1,0 +1,83 @@
+{
+ "id": "harrier",
+ "name": "Harrier",
+ "livery": "Gabbro",
+ "length": 40,
+ "metres": 120,
+ "size": [
+  58.092,
+  8.616,
+  40
+ ],
+ "radius": 35.528,
+ "glow": "#6fb6ff",
+ "engines": [
+  {
+   "pos": [
+    2.65,
+    1.08,
+    -20
+   ],
+   "radius": 1.2
+  },
+  {
+   "pos": [
+    -2.65,
+    1.08,
+    -20
+   ],
+   "radius": 1.2
+  },
+  {
+   "pos": [
+    12.92,
+    0.75,
+    -17
+   ],
+   "radius": 1.2
+  },
+  {
+   "pos": [
+    -12.92,
+    0.75,
+    -17
+   ],
+   "radius": 1.2
+  }
+ ],
+ "guns": [
+  {
+   "pos": [
+    12.9,
+    0.63,
+    10.45
+   ],
+   "kind": "gun"
+  },
+  {
+   "pos": [
+    -12.9,
+    0.63,
+    10.45
+   ],
+   "kind": "gun"
+  }
+ ],
+ "files": {
+  "high": {
+   "file": "high.glb",
+   "triangles": 128996,
+   "bytes": 3801316
+  },
+  "mid": {
+   "file": "mid.glb",
+   "triangles": 30000,
+   "bytes": 821084
+  },
+  "low": {
+   "file": "low.glb",
+   "triangles": 10000,
+   "bytes": 291580
+  }
+ }
+}

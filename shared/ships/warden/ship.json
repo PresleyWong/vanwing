@@ -1,0 +1,83 @@
+{
+ "id": "warden",
+ "name": "Galactica",
+ "livery": "Syenite",
+ "length": 96,
+ "metres": 288,
+ "size": [
+  35.945,
+  11.977,
+  96
+ ],
+ "radius": 51.603,
+ "glow": "#6fb6ff",
+ "engines": [
+  {
+   "pos": [
+    7.6,
+    3.55,
+    -48
+   ],
+   "radius": 2
+  },
+  {
+   "pos": [
+    -7.6,
+    3.55,
+    -48
+   ],
+   "radius": 2
+  },
+  {
+   "pos": [
+    6.35,
+    -3.2,
+    -44.6
+   ],
+   "radius": 1.7
+  },
+  {
+   "pos": [
+    -6.35,
+    -3.2,
+    -44.6
+   ],
+   "radius": 1.7
+  }
+ ],
+ "guns": [
+  {
+   "pos": [
+    -3.9,
+    -1.7,
+    47.8
+   ],
+   "kind": "gun"
+  },
+  {
+   "pos": [
+    0,
+    6.2,
+    4
+   ],
+   "kind": "gun"
+  }
+ ],
+ "files": {
+  "high": {
+   "file": "high.glb",
+   "triangles": 29503,
+   "bytes": 2193036
+  },
+  "mid": {
+   "file": "mid.glb",
+   "triangles": 29503,
+   "bytes": 672416
+  },
+  "low": {
+   "file": "low.glb",
+   "triangles": 9973,
+   "bytes": 273900
+  }
+ }
+}

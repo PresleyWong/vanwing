@@ -1,0 +1,75 @@
+{
+ "id": "valkyrie",
+ "name": "Valkyrie",
+ "livery": "Hornfels",
+ "length": 82,
+ "metres": 246,
+ "size": [
+  20.924,
+  20.924,
+  82
+ ],
+ "radius": 43.588,
+ "glow": "#6fb6ff",
+ "engines": [
+  {
+   "pos": [
+    0,
+    0,
+    -37
+   ],
+   "radius": 2
+  },
+  {
+   "pos": [
+    6.7,
+    0,
+    -38.5
+   ],
+   "radius": 1.3
+  },
+  {
+   "pos": [
+    -6.7,
+    0,
+    -38.5
+   ],
+   "radius": 1.3
+  }
+ ],
+ "guns": [
+  {
+   "pos": [
+    0,
+    5.9,
+    -7.3
+   ],
+   "kind": "gun"
+  },
+  {
+   "pos": [
+    0,
+    4.6,
+    15.4
+   ],
+   "kind": "gun"
+  }
+ ],
+ "files": {
+  "high": {
+   "file": "high.glb",
+   "triangles": 129064,
+   "bytes": 5780248
+  },
+  "mid": {
+   "file": "mid.glb",
+   "triangles": 29992,
+   "bytes": 1171040
+  },
+  "low": {
+   "file": "low.glb",
+   "triangles": 8715,
+   "bytes": 321088
+  }
+ }
+}

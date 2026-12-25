@@ -1,0 +1,99 @@
+{
+ "id": "origin",
+ "name": "Origin",
+ "livery": "Shale",
+ "length": 56,
+ "metres": 168,
+ "size": [
+  43.032,
+  10.541,
+  56
+ ],
+ "radius": 35.703,
+ "glow": "#6fb6ff",
+ "engines": [
+  {
+   "pos": [
+    4.6,
+    0,
+    -25.2
+   ],
+   "radius": 1
+  },
+  {
+   "pos": [
+    -4.6,
+    0,
+    -25.2
+   ],
+   "radius": 1
+  },
+  {
+   "pos": [
+    0,
+    0,
+    -27.6
+   ],
+   "radius": 0.8
+  },
+  {
+   "pos": [
+    3.4,
+    -2.5,
+    -24.2
+   ],
+   "radius": 0.8
+  },
+  {
+   "pos": [
+    -3.4,
+    -2.5,
+    -24.2
+   ],
+   "radius": 0.8
+  }
+ ],
+ "guns": [
+  {
+   "pos": [
+    0,
+    -2.4,
+    28
+   ],
+   "kind": "beam"
+  },
+  {
+   "pos": [
+    4.95,
+    -4,
+    14.2
+   ],
+   "kind": "gun"
+  },
+  {
+   "pos": [
+    -4.95,
+    -4,
+    14.2
+   ],
+   "kind": "gun"
+  }
+ ],
+ "files": {
+  "high": {
+   "file": "high.glb",
+   "triangles": 83342,
+   "bytes": 2933336
+  },
+  "mid": {
+   "file": "mid.glb",
+   "triangles": 30000,
+   "bytes": 769800
+  },
+  "low": {
+   "file": "low.glb",
+   "triangles": 10000,
+   "bytes": 260648
+  }
+ }
+}

@@ -1,0 +1,99 @@
+{
+ "id": "poseidon",
+ "name": "Poseidon",
+ "livery": "Kelp",
+ "length": 76,
+ "metres": 228,
+ "size": [
+  43.99,
+  26.286,
+  76
+ ],
+ "radius": 45.831,
+ "glow": "#ffd3c9",
+ "engines": [
+  {
+   "pos": [
+    15.5,
+    -5.4,
+    -27.4
+   ],
+   "radius": 2.4
+  },
+  {
+   "pos": [
+    -15.5,
+    -5.4,
+    -27.4
+   ],
+   "radius": 2.4
+  }
+ ],
+ "guns": [
+  {
+   "pos": [
+    14.6,
+    0.2,
+    -8.4
+   ],
+   "kind": "beam"
+  },
+  {
+   "pos": [
+    -14.6,
+    0.2,
+    -8.4
+   ],
+   "kind": "beam"
+  },
+  {
+   "pos": [
+    17.1,
+    0.2,
+    -8.4
+   ],
+   "kind": "beam"
+  },
+  {
+   "pos": [
+    -17.1,
+    0.2,
+    -8.4
+   ],
+   "kind": "beam"
+  },
+  {
+   "pos": [
+    0,
+    -2,
+    26
+   ],
+   "kind": "gun"
+  },
+  {
+   "pos": [
+    0,
+    -0.8,
+    20.5
+   ],
+   "kind": "gun"
+  }
+ ],
+ "files": {
+  "high": {
+   "file": "high.glb",
+   "triangles": 81680,
+   "bytes": 3324348
+  },
+  "mid": {
+   "file": "mid.glb",
+   "triangles": 29996,
+   "bytes": 906620
+  },
+  "low": {
+   "file": "low.glb",
+   "triangles": 9996,
+   "bytes": 338476
+  }
+ }
+}

@@ -1,0 +1,91 @@
+{
+ "id": "gladius",
+ "name": "Gladius",
+ "livery": "Schist",
+ "length": 38,
+ "metres": 114,
+ "size": [
+  32.619,
+  9.84,
+  38
+ ],
+ "radius": 25.519,
+ "glow": "#6fb6ff",
+ "engines": [
+  {
+   "pos": [
+    3.1,
+    -0.52,
+    -18.35
+   ],
+   "radius": 0.6
+  },
+  {
+   "pos": [
+    -3.1,
+    -0.52,
+    -18.35
+   ],
+   "radius": 0.6
+  },
+  {
+   "pos": [
+    0,
+    -0.17,
+    -16.15
+   ],
+   "radius": 0.25
+  }
+ ],
+ "guns": [
+  {
+   "pos": [
+    7.3,
+    -0.05,
+    -2.35
+   ],
+   "kind": "gun"
+  },
+  {
+   "pos": [
+    -7.3,
+    -0.05,
+    -2.35
+   ],
+   "kind": "gun"
+  },
+  {
+   "pos": [
+    15.5,
+    -2.02,
+    -1.3
+   ],
+   "kind": "missile"
+  },
+  {
+   "pos": [
+    -15.5,
+    -2.02,
+    -1.3
+   ],
+   "kind": "missile"
+  }
+ ],
+ "files": {
+  "high": {
+   "file": "high.glb",
+   "triangles": 88208,
+   "bytes": 3741576
+  },
+  "mid": {
+   "file": "mid.glb",
+   "triangles": 29992,
+   "bytes": 997988
+  },
+  "low": {
+   "file": "low.glb",
+   "triangles": 9980,
+   "bytes": 339148
+  }
+ }
+}

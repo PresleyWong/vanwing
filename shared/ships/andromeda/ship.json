@@ -1,0 +1,75 @@
+{
+ "id": "andromeda",
+ "name": "Andromeda",
+ "livery": "Wrack",
+ "length": 90,
+ "metres": 270,
+ "size": [
+  52.368,
+  23.58,
+  90
+ ],
+ "radius": 53.382,
+ "glow": "#ffd3c9",
+ "engines": [
+  {
+   "pos": [
+    4.8,
+    1.5,
+    -24.9
+   ],
+   "radius": 1.4
+  },
+  {
+   "pos": [
+    -4.8,
+    1.5,
+    -24.9
+   ],
+   "radius": 1.4
+  }
+ ],
+ "guns": [
+  {
+   "pos": [
+    0,
+    -3,
+    34.8
+   ],
+   "kind": "beam"
+  },
+  {
+   "pos": [
+    15.8,
+    -7.4,
+    45
+   ],
+   "kind": "gun"
+  },
+  {
+   "pos": [
+    -15.8,
+    -7.4,
+    45
+   ],
+   "kind": "gun"
+  }
+ ],
+ "files": {
+  "high": {
+   "file": "high.glb",
+   "triangles": 13493,
+   "bytes": 2221192
+  },
+  "mid": {
+   "file": "mid.glb",
+   "triangles": 13493,
+   "bytes": 565884
+  },
+  "low": {
+   "file": "low.glb",
+   "triangles": 9999,
+   "bytes": 329228
+  }
+ }
+}

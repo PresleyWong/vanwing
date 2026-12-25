@@ -1,0 +1,47 @@
+{
+ "name": "Frozen convoy",
+ "brief": "Two Talons are carrying mines across the tundra under guard. Stop both. The freezing mist hides ships, but drains the energy of any that stay in it.",
+ "goal": "Destroy both Talons",
+ "limits": "You lose if all your ships are destroyed",
+ "place": "tundra",
+ "reward": 3500,
+ "module": "shield",
+ "win": {"destroy": "talon"},
+ "legend": "Each letter is one tile:  . open (snow, frozen river)   # ice peaks (blocked)   i freezing mist (hides ships, drains energy)   + landing pad",
+ "map": [
+  "..#......#...",
+  "......i.....#",
+  ".ii..iii..ii.",
+  ".i....#....i.",
+  "#............",
+  "...i.....i...",
+  "..iii.+.iii..",
+  "...#.....#...",
+  "......i......",
+  "#....ii....i.",
+  "..i.......ii.",
+  "............."
+ ],
+ "starts": [[6, 10], [4, 10], [8, 10], [9, 10], [5, 11], [7, 11], [6, 11], [8, 11], [5, 10], [7, 10]],
+ "enemy": [
+  {"ship": "talon", "at": [4, 1], "hold": true},
+  {"ship": "talon", "at": [8, 1], "hold": true},
+  {"ship": "shrike", "at": [4, 2], "guard": "talon"},
+  {"ship": "shrike", "at": [8, 2], "guard": "talon"},
+  {"ship": "corsair", "at": [3, 4]},
+  {"ship": "tina", "at": [5, 1]},
+  {"ship": "outrider", "at": [10, 3]},
+  {"ship": "poseidon", "at": [6, 2]}
+ ],
+ "layouts": [
+  {"map": [".............","...#..i...i.#","#.....ii.ii..",".............","i.#.i....i..#","....ii..iii..","#.+..........",".....ii.....#","..i...i..i...",".iii....iii.#",".............","............."],
+   "starts": [[7,10],[5,10],[9,10],[10,10],[6,11],[8,11],[7,11],[9,11],[6,10],[8,10]],
+   "enemy": [[5,1],[11,1],[6,3],[10,3],[7,3],[7,1],[12,5],[10,0]]},
+  {"map": ["...#..#.#....",".i.........i.","ii........iii",".....#..i....","...i...iii...","..ii........i",".........+.ii","...#..ii.....","#......i...i.","...#.#....ii.",".......i...i.","............."],
+   "starts": [[5,10],[3,10],[8,10],[9,10],[4,11],[6,11],[5,11],[7,11],[4,10],[6,10]],
+   "enemy": [[4,1],[8,1],[4,2],[8,2],[4,3],[5,1],[10,4],[6,1]]},
+  {"map": [".....#...#...",".ii.........#",".i..ii....i..",".....i.i.iii.",".............","..i....i.....",".iii..ii..+.#",".............","#.i.....i.#..","..ii.#.ii...#","..i..........","............."],
+   "starts": [[7,10],[5,10],[9,10],[10,10],[6,11],[8,11],[7,11],[9,11],[6,10],[8,10]],
+   "enemy": [[2,2],[6,1],[3,2],[6,2],[3,4],[4,1],[8,3],[3,1]]}
+ ]
+}

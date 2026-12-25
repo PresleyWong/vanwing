@@ -1,0 +1,131 @@
+{
+ "id": "mundi",
+ "name": "Magister",
+ "livery": "Gneiss",
+ "length": 80,
+ "metres": 240,
+ "size": [
+  30.345,
+  19.659,
+  80
+ ],
+ "radius": 43.896,
+ "glow": "#6fb6ff",
+ "engines": [
+  {
+   "pos": [
+    5,
+    0,
+    -34.6
+   ],
+   "radius": 1.4
+  },
+  {
+   "pos": [
+    -5,
+    0,
+    -34.6
+   ],
+   "radius": 1.4
+  },
+  {
+   "pos": [
+    7.4,
+    0,
+    -34.4
+   ],
+   "radius": 0.8
+  },
+  {
+   "pos": [
+    -7.4,
+    0,
+    -34.4
+   ],
+   "radius": 0.8
+  },
+  {
+   "pos": [
+    9,
+    4.1,
+    -29.5
+   ],
+   "radius": 1.2
+  },
+  {
+   "pos": [
+    -9,
+    4.1,
+    -29.5
+   ],
+   "radius": 1.2
+  },
+  {
+   "pos": [
+    9,
+    -4.1,
+    -29.5
+   ],
+   "radius": 1.2
+  },
+  {
+   "pos": [
+    -9,
+    -4.1,
+    -29.5
+   ],
+   "radius": 1.2
+  }
+ ],
+ "guns": [
+  {
+   "pos": [
+    4.6,
+    -5.7,
+    -4.2
+   ],
+   "kind": "gun"
+  },
+  {
+   "pos": [
+    -4.6,
+    -5.7,
+    -4.2
+   ],
+   "kind": "gun"
+  },
+  {
+   "pos": [
+    0,
+    3,
+    20.2
+   ],
+   "kind": "gun"
+  },
+  {
+   "pos": [
+    0,
+    0,
+    39.8
+   ],
+   "kind": "beam"
+  }
+ ],
+ "files": {
+  "high": {
+   "file": "high.glb",
+   "triangles": 74927,
+   "bytes": 3807440
+  },
+  "mid": {
+   "file": "mid.glb",
+   "triangles": 29998,
+   "bytes": 989752
+  },
+  "low": {
+   "file": "low.glb",
+   "triangles": 8606,
+   "bytes": 332380
+  }
+ }
+}
