@@ -1,6 +1,6 @@
 {
  "name": "Ship graveyard",
- "brief": "The Raiders are stripping dead warships from an old battle. More Raiders are hiding in the wreckage. Stop within 2 tiles of a wreck to find them before they strike.",
+ "brief": "The Raiders are stripping dead warships from an old battle to repair Andromeda. More Raiders are hiding in the wreckage. Stop within 2 tiles of a wreck to find them before they strike.",
  "goal": "Destroy every Raider",
  "limits": "You lose if all your ships are destroyed",
  "look": "debris",
@@ -22,8 +22,8 @@
  ],
  "starts": [[6, 9], [7, 10], [8, 9], [4, 9], [5, 10], [6, 10], [8, 10], [4, 10], [5, 9], [7, 9]],
  "enemy": [
-  {"ship": "poseidon", "at": [6, 0]},
-  {"ship": "shrike", "at": [5, 0], "guard": "poseidon"},
+  {"ship": "andromeda", "form": "patrol", "at": [6, 0]},
+  {"ship": "shrike", "at": [5, 0], "guard": "andromeda"},
   {"ship": "shrike", "at": [4, 3]},
   {"ship": "shrike", "at": [8, 3]},
   {"ship": "manta", "at": [7, 1]}

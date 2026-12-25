@@ -106,25 +106,24 @@ export class Duel {
     this.wait(seconds, q => { if (this.cut !== mine) return; const e = STILL ? 1 : ease(q); this.eye.lerpVectors(A, B, e); this.look.lerpVectors(C, D, e); });
   }
   async shot(e, F, T) {
-    const s = F.s, t = T.s, w = e.weapon, fx = this.fx, brief = this.brief, start = s.position.x, ram = w.kind === 'ram', dir = Math.sign(t.position.x - s.position.x), color = s.info.glow, guns = s.muzzles().filter(m => w.mount.includes(m.kind)), size = s.info.radius, big = Math.max(.9, size / 26); this.hud.call(F.u, w.name, T.u, e.stance, e.cover);
+    const s = F.s, t = T.s, w = e.weapon, fx = this.fx, brief = this.brief, start = s.position.x, dir = Math.sign(t.position.x - s.position.x), color = s.info.glow, guns = s.muzzles().filter(m => w.mount.includes(m.kind)), size = s.info.radius, big = Math.max(.9, size / 26); this.hud.call(F.u, w.name, T.u, e.stance, e.cover);
     // over the attacker's shoulder. A tall, narrow picture looks from further behind, or the target would be outside it
-    const shoulder = this.back > 1.6 ? [[-1.7, .78, .62], [-1.4, .64, .54], [1.6, .1, 0], [2, .1, 0]] : [[-1.75, .62, 1.75], [-1.2, .5, 1.62], [.9, .02, -.25], [1.35, 0, -.3]]; this.dolly(s, dir, ...shoulder, brief ? .8 : 1.5); if (ram) play('ram', size, -dir * .3);
+    const shoulder = this.back > 1.6 ? [[-1.7, .78, .62], [-1.4, .64, .54], [1.6, .1, 0], [2, .1, 0]] : [[-1.75, .62, 1.75], [-1.2, .5, 1.62], [.9, .02, -.25], [1.35, 0, -.3]]; this.dolly(s, dir, ...shoulder, brief ? .8 : 1.5);
     if (w.kind === 'beam') { play('charge', size, -dir * .3); for (const { position } of guns) this.wait(brief ? .15 : .55, k => { if (k < .9 && Math.random() < .5) flash(fx, position, size * .05 * (1 + k), color, .12); }); } await this.wait(brief ? .2 : .6); s.thrust = 1;
-    const rounds = ram ? 0 : w.kind === 'beam' ? 1 : w.kind === 'missile' ? 2 : 3, nose = guns[0]?.position ?? V(start + dir * size, 0, 0);
+    const rounds = w.kind === 'beam' ? 1 : w.kind === 'missile' ? 2 : 3, nose = guns[0]?.position ?? V(start + dir * size, 0, 0);
     for (let n = 0; n < rounds && !this.skip; n++) {
       play(w.kind, size, -dir * .3); this.lamp(nose.clone().add(V(dir * big * 4, big * 3, big * 6)), color, 260 * big * big, .5); this.jolt(.8);
-      guns.forEach(({ position: from }, i) => { const to = from.clone().lerp(t.position, .9).add(V(0, e.hit ? 0 : 14, 0)); flash(fx, from, big * 2.6, color, .22); if (w.kind === 'beam') ray(fx, from, to, big * 1.05 / Math.sqrt(guns.length), color, .8); else if (w.kind === 'missile') missile(fx, from, to, big * .7, color, .8, V(0, 26 + n * 12, i % 2 ? 24 : -14)); else shell(fx, from, to, big * .75, color, .5); }); await this.wait(brief ? .1 : .17);
+      guns.forEach(({ position: from, low }, i) => { const to = from.clone().lerp(t.position, .9).add(V(0, e.hit ? 0 : 14, 0)); flash(fx, from, big * 2.6, color, .22); if (w.kind === 'beam') ray(fx, from, to, big * 1.05 / Math.sqrt(guns.length), color, .8); else if (w.kind === 'missile') missile(fx, from, to, big * .7, color, .8, V(0, (26 + n * 12) * (low ? -1 : 1), i % 2 ? 24 : -14)); else shell(fx, from, to, big * .75, color, .5); }); await this.wait(brief ? .1 : .17);
     }
-    await this.wait(brief ? .2 : .45, k => { if (ram) s.position.x = start + dir * k * k * size * 5; }); if (this.skip) return;
+    await this.wait(brief ? .2 : .45); if (this.skip) return;
     // the target, seen from in front
     s.thrust = .5; const p = t.position, r = t.info.radius, [wide, high, long] = t.info.size, home = p.clone(), roll = t.rotation.x; this.dolly(t, dir, [-1.25, .42, 2.35], [-.85, .3, 2.05], [-.12, .02, 0], [-.05, 0, 0], 1.5); await this.wait(brief ? .06 : .16);
     if (!e.hit || e.stance === 'evade') { t.thrust = 1; this.wait(.5, k => { p.y = home.y + r * (e.hit ? .1 : .24) * ease(k); p.z = home.z - (e.hit ? 0 : r * 1.1) * ease(k); t.rotation.x = roll + ease(k) * .5; }); }
-    if (ram) { const from = home.x - dir * (r + size * 5), to = home.x - dir * (e.hit ? r * .45 + size * .75 : -r * 4); s.thrust = 1; this.wait(e.hit ? .3 : .6, k => { s.position.x = from + (to - from) * k; }); }
     // where it is hit: each spot moves onto the side of the hull that the camera sees
     const spots = Array.from({ length: Math.max(2, Math.min(5, guns.length)) }, () => V(home.x - dir * r * (.15 + Math.random() * .5), home.y + (Math.random() - .5) * high * .4, (Math.random() - .5) * wide * .3)), cast = new THREE.Raycaster(); t.updateMatrixWorld(true);
     for (const q of spots) for (const near of [1, .6, .25, 0]) { cast.set(V(home.x + (q.x - home.x) * near, home.y + (q.y - home.y) * near, r * 3), V(0, 0, -1)); const on = cast.intersectObject(t.body, true)[0]; if (on) { q.copy(on.point); q.z += r * .03; break; } }
     const cost = Math.min(1, e.dmg / T.u.maxHp * 1.6 + (e.crit ? .25 : 0) + (e.dead ? .3 : 0));
-    if (!ram) spots.forEach((to, i) => { const from = to.clone().add(V(-dir * 320, 0, -170)), end = e.hit ? to : to.clone().add(V(dir * 420, 0, 0)), time = e.hit ? .3 : .6; if (w.kind === 'beam') { if (!i) ray(fx, from, end, big * .8, color, .7); } else if (w.kind === 'missile') missile(fx, from, end, big * .7, color, time + .15, V(0, 30, i % 2 ? 20 : -20)); else shell(fx, from, end, big * .75, color, time); });
+    spots.forEach((to, i) => { const from = to.clone().add(V(-dir * 320, 0, -170)), end = e.hit ? to : to.clone().add(V(dir * 420, 0, 0)), time = e.hit ? .3 : .6; if (w.kind === 'beam') { if (!i) ray(fx, from, end, big * .8, color, .7); } else if (w.kind === 'missile') missile(fx, from, end, big * .7, color, time + .15, V(0, 30, i % 2 ? 20 : -20)); else shell(fx, from, end, big * .75, color, time); });
     await this.wait(w.kind === 'beam' ? .12 : w.kind === 'missile' ? .4 : .28); if (this.skip) return;
     if (!e.hit) { play('miss', r, dir * .3); this.hud.damage(T.u, e, this.on2d(home, r)); }
     else {
@@ -133,7 +132,7 @@ export class Duel {
       if (!brief) { this.pace = .12; await this.wait(.02); this.pace = 1; }   // the blow holds for a moment
       if (e.dead) return this.fall(t, dir, home);
     }
-    await this.wait(brief ? .55 : .95, k => { if (ram && e.hit) s.position.x -= dir * k * 1.2; }); if (ram) s.position.x = start; if (!this.skip) { p.copy(home); t.rotation.x = roll; t.thrust = .5; }
+    await this.wait(brief ? .55 : .95); if (!this.skip) { p.copy(home); t.rotation.x = roll; t.thrust = .5; }
   }
   // The last hit: small blasts along the hull, then the ship breaks up in slow motion
   async fall(t, dir, home) {

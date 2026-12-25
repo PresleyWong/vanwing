@@ -1,6 +1,6 @@
 {
  "name": "Harbour blockade",
- "brief": "Raiders have come in from the sea to cut off a naval base. Break the blockade. Fuel tanks give some cover, but a shot that misses a ship among them blows them up.",
+ "brief": "Raiders have come in from the sea to cut off a naval base, and Andromeda is with them, launching Scythes. Break the blockade. Fuel tanks give some cover, but a shot that misses a ship among them blows them up.",
  "goal": "Destroy every Raider",
  "limits": "You lose if all your ships are destroyed",
  "place": "port",
@@ -22,8 +22,8 @@
  ],
  "starts": [[6, 9], [4, 9], [8, 9], [5, 10], [7, 10], [6, 10], [4, 10], [8, 10], [5, 9], [7, 9]],
  "enemy": [
-  {"ship": "poseidon", "at": [6, 1]},
-  {"ship": "shrike", "at": [6, 2], "guard": "poseidon"},
+  {"ship": "andromeda", "form": "patrol", "at": [6, 1]},
+  {"ship": "shrike", "at": [6, 2], "guard": "andromeda"},
   {"ship": "shrike", "at": [4, 3]},
   {"ship": "shrike", "at": [8, 3]},
   {"ship": "vulture", "at": [2, 2]},

@@ -64,19 +64,39 @@
   },
   {
    "pos": [
-    4.95,
-    -4,
-    14.2
+    4.2,
+    -4.3,
+    19.7
    ],
-   "kind": "gun"
+   "kind": "missile",
+   "low": true
   },
   {
    "pos": [
-    -4.95,
-    -4,
-    14.2
+    -4.2,
+    -4.3,
+    19.7
    ],
-   "kind": "gun"
+   "kind": "missile",
+   "low": true
+  },
+  {
+   "pos": [
+    4.2,
+    -4.3,
+    16.8
+   ],
+   "kind": "missile",
+   "low": true
+  },
+  {
+   "pos": [
+    -4.2,
+    -4.3,
+    16.8
+   ],
+   "kind": "missile",
+   "low": true
   }
  ],
  "files": {

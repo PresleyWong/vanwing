@@ -57,7 +57,7 @@ export class Ship extends THREE.Group {
   // Where shots start and which way they go, in world space
   muzzles() {
     this.updateWorldMatrix(true, false); const q = this.getWorldQuaternion(new THREE.Quaternion());
-    return this.info.guns.map(g => ({ kind: g.kind, position: new THREE.Vector3(...g.pos).applyMatrix4(this.matrixWorld), direction: new THREE.Vector3(0, 0, 1).applyQuaternion(q) }));
+    return this.info.guns.map(g => ({ kind: g.kind, low: g.low, position: new THREE.Vector3(...g.pos).applyMatrix4(this.matrixWorld), direction: new THREE.Vector3(0, 0, 1).applyQuaternion(q) }));
   }
   // Models are shared between copies of a ship, so only this ship's own flame material is freed
   dispose() { this.removeFromParent(); this.flame.dispose(); }
