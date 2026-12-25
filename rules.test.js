@@ -141,14 +141,29 @@ test('repair kit, nebula sensor and mine shield work in battle', () => {
 test('slots: an old save with 2 slots gains empty ones, and a gap stays a gap', () => {
   const f = garage({ modules: { scope: 1, kit: 1, cell: 1 }, fit: { lancer: ['scope', 'kit'] } }); assert.deepEqual(U.slotsOf(f, 'lancer', 4), ['scope', 'kit', null, null]); assert.ok(U.fit(f, 'lancer', 3, 'cell')); assert.deepEqual(U.slotsOf(f, 'lancer', 4), ['scope', 'kit', null, 'cell']); U.unfit(f, 'lancer', 'kit'); assert.deepEqual(U.loadout(f).lancer.modules, ['scope', 'cell']); assert.equal(U.spare(f, 'kit'), 1);
 });
-test('energy barrier: less damage from every weapon, but only with energy', () => {
-  const go = (...modules) => R.createBattle('t', { map: ['....'], player: [S('corsair', 0, 0)], enemy: [S('poseidon', 3, 0)] }, stats, names, 1, { corsair: { modules } }), b = go('barrier'), p = go(), [c, d] = b.units, [beam, gun] = d.weapons, dmg = (b, w) => R.forecast(b, b.units[1], w, b.units[0]).dmg;
-  assert.equal(dmg(b, beam), dmg(p, beam) - 200); assert.equal(dmg(b, gun), dmg(p, gun) - 200); d.aim = 500; const en = c.en, [e] = R.attack(b, d, beam, c, 'guard'); assert.equal(e.barred, 10); assert.equal(c.en, en - 10); c.en = 9; assert.equal(dmg(b, beam), dmg(p, beam)); assert.equal(R.attack(b, d, beam, c, 'guard')[0].barred, undefined); assert.equal(c.en, 9);
+test('energy barrier: blocks weak hits completely for energy, strong ones break through, and guarding helps it', () => {
+  const go = (easy, ...modules) => R.createBattle('t', { map: ['....'], player: [S('corsair', 0, 0)], enemy: [S('poseidon', 3, 0)], easy }, stats, names, 1, { corsair: { modules } }), b = go(false, 'barrier'), p = go(false), [c, d] = b.units, w = d.weapons[1], f = (x, s) => R.forecast(x, x.units[1], w, x.units[0], s), full = f(p).dmg, { block, en } = c.barrier;
+  const hit = s => { for (;;) { c.hp = c.maxHp; const e = R.attack(b, d, { ...w, range: [1, 9], en: 0, drain: 30 }, c, s)[0]; if (e.hit) return e; } }; d.aim = 500;
+  c.barrier.block = full; assert.ok(f(b).blocked); assert.equal(f(b).dmg, 0); assert.equal(f(b).full, full); assert.ok(f(b).most > full);
+  c.barrier.block = full * 2; let was = c.en, e = hit('guard'); assert.equal(e.barred, en); assert.equal(e.dmg, 0); assert.equal(e.drain, undefined); assert.equal(c.hp, c.maxHp); assert.equal(c.en, was - en);
+  c.barrier.block = full - 10; assert.equal(f(b).dmg, full); assert.ok(f(b, 'guard').blocked); assert.ok(!f(p, 'guard').blocked);
+  was = c.en; c.barrier.block = 10; e = hit('guard'); assert.ok(e.broke && !e.barred && e.dmg > 0); assert.equal(c.en, was - 30);
+  c.barrier.block = 1e4; c.en = en - 1; assert.equal(f(b).dmg, full); e = hit('guard'); assert.ok(!e.barred && !e.broke && e.dmg > 0); assert.equal(go(true, 'barrier').units[0].barrier.block, block * R.EASY.power);
 });
 test('solar panel, emergency repair and the wider mine shield work in battle', () => {
   const go = (map, extra, ...modules) => R.createBattle('t', { map, player: [S('harrier', 0, 0)], enemy: [S('talon', 4, 0)], ...extra }, stats, names, 1, { harrier: { modules } }), round = b => { R.endPhase(b); return R.endPhase(b); };
   let b = go(['.....'], {}, 'solar', 'rescue'), h = b.units[0]; h.en = 20; round(b); assert.equal(h.en, 55); assert.ok(!R.canRescue(h)); h.hp = 2401; assert.ok(!R.needsRescue(h)); h.hp = 1000; assert.ok(R.needsRescue(h)); assert.equal(R.rescue(h), 1600); assert.ok(!h.done); assert.equal(R.rescue(h), 0); assert.equal(h.hp, 2600);
   b = go(['v....'], {}, 'shield'); round(b); assert.equal(b.units[0].hp, 4000 - R.BURN / 2); b = go(['.....'], { flare: 2 }, 'shield'); round(b); assert.equal(b.units[0].hp, 4000 - R.FLARE.hp / 2); b = go(['o....'], {}, 'shield'); assert.equal(R.blastRisk(b, b.units[0]), R.FUEL_BLAST / 2);
+});
+test('modules sell for their full price, only spare ones, and never the ace core', () => {
+  const f = garage({ credits: 2000 }); assert.ok(U.buyModule(f, 'barrier')); assert.ok(U.fit(f, 'paladin', 0, 'barrier')); assert.ok(!U.sellModule(f, 'barrier')); U.unfit(f, 'paladin', 'barrier'); assert.ok(U.sellModule(f, 'barrier')); assert.equal(f.credits, 2000); assert.equal(U.spare(f, 'barrier'), 0); assert.ok(!U.sellModule(f, 'barrier')); assert.ok(!U.sellModule(f, 'kit'));
+  U.gain(f, 'ace'); assert.ok(!U.sellModule(f, 'ace')); assert.equal(f.credits, 2000); f.credits = 7000; assert.ok(U.buyModule(f, 'fortress') && U.sellModule(f, 'fortress') && U.buyModule(f, 'fortress')); assert.equal(f.credits, 0);
+});
+test('barrier tiers: each blocks more for more energy, one on a ship, and only so many to own', () => {
+  const up = (...modules) => U.upgrade(stats.paladin, { modules }), ids = ['barrier', 'heavy', 'fortress']; assert.deepEqual(ids.map(m => [up(m).barrier.block, up(m).barrier.en, up(m).barrier.tier]), [[1000, 20, 1], [2000, 40, 2], [4000, 80, 3]]);
+  assert.deepEqual(up('heavy', 'fortress', 'kit').modules, ['heavy', 'kit']); assert.equal(up('heavy', 'fortress').barrier.block, 2000); assert.deepEqual(ids.map(m => R.own(stats.paladin, { modules: [m] }, true).barrier.block), [600, 1200, 2400]);
+  const f = garage({ credits: 30000 }); assert.ok(U.buyModule(f, 'heavy') && U.buyModule(f, 'heavy') && U.buyModule(f, 'fortress')); const left = f.credits; assert.ok(!U.buyModule(f, 'heavy') && !U.buyModule(f, 'fortress')); assert.equal(f.credits, left); assert.equal(left, 15000);
+  assert.ok(U.fit(f, 'paladin', 0, 'heavy')); assert.ok(!U.fit(f, 'paladin', 1, 'fortress')); assert.ok(U.fit(f, 'paladin', 0, 'fortress')); assert.equal(U.spare(f, 'heavy'), 2); assert.equal(U.spare(f, 'fortress'), 0);
 });
 test('every battle gives a module that any ship can use', () => { for (const id of ids) { const m = U.MODULES[read(`levels/${id}.json`).module]; assert.ok(m && !m.only, id); } });
 test('city blocks: slow to cross, cover from every weapon, and no mines in them', () => {
