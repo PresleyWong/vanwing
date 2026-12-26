@@ -63,7 +63,7 @@ Every ship was repainted for this game. Some of the models are the work of other
 
 | Ship in the game | Credit |
 |---|---|
-| Dart | 3D model "GX7 Interceptor" by Herminio Nieves |
+| Mastiff | 3D model "GX7 Interceptor" by Herminio Nieves |
 | Gladius | Based on the Aegis Gladius from *Star Citizen* |
 | Pegasus | Based on the Battlestar Pegasus from *Battlestar Galactica* |
 | Galactica | Resembles the Battlestar Galactica from *Battlestar Galactica* |

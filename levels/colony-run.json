@@ -1,8 +1,8 @@
 {
  "name": "Colony run",
- "brief": "A space colony has lost its air plant, and Origin carries the spare parts. The Raiders have closed in on the docks, and the sun is throwing flares across the approach.",
- "goal": "Dock Origin with the colony",
- "limits": "You lose if Origin is destroyed",
+ "brief": "A space colony has lost its air plant, and Kingfisher carries the spare parts. The Raiders have closed in on the docks, and the sun is throwing flares across the approach.",
+ "goal": "Dock Kingfisher with the colony",
+ "limits": "You lose if Kingfisher is destroyed",
  "flip": false,
  "look": "colony",
  "lose": {"lost": "origin"},

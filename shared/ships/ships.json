@@ -23,15 +23,8 @@
   "enemy": true
  },
  {
-  "id": "gx7",
-  "name": "Dart",
-  "livery": "Scoria",
-  "length": 40,
-  "metres": 120
- },
- {
   "id": "democles",
-  "name": "Democles",
+  "name": "Damocles",
   "livery": "Dolerite",
   "length": 92,
   "metres": 276
@@ -66,10 +59,17 @@
  },
  {
   "id": "mundi",
-  "name": "Magister",
+  "name": "Imperator",
   "livery": "Gneiss",
   "length": 80,
   "metres": 240
+ },
+ {
+  "id": "origin",
+  "name": "Kingfisher",
+  "livery": "Shale",
+  "length": 56,
+  "metres": 168
  },
  {
   "id": "manta",
@@ -80,11 +80,11 @@
   "enemy": true
  },
  {
-  "id": "origin",
-  "name": "Origin",
-  "livery": "Shale",
-  "length": 56,
-  "metres": 168
+  "id": "gx7",
+  "name": "Mastiff",
+  "livery": "Scoria",
+  "length": 40,
+  "metres": 120
  },
  {
   "id": "outrider",
@@ -117,6 +117,14 @@
   "enemy": true
  },
  {
+  "id": "tina",
+  "name": "Remora",
+  "livery": "Tangle",
+  "length": 48,
+  "metres": 144,
+  "enemy": true
+ },
+ {
   "id": "scythe",
   "name": "Scythe",
   "livery": "Zinc",
@@ -146,14 +154,6 @@
   "livery": "Ash",
   "length": 46,
   "metres": 138,
-  "enemy": true
- },
- {
-  "id": "tina",
-  "name": "Tina",
-  "livery": "Tangle",
-  "length": 48,
-  "metres": 144,
   "enemy": true
  },
  {

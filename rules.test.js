@@ -245,7 +245,7 @@ test('gravity: rocks, mines and ships hold a ship up, and a row of ships falls t
   const b = small(['.ggg', '....'], [S('harrier', 1, 0)], foe); b.mines['2,0'] = { team: 'enemy', by: 1, power: 1200 }; assert.deepEqual(turn(b), [1]);
 });
 
-test('Tina repairs a damaged ship next to it, less on Easy', () => {
+test('Remora repairs a damaged ship next to it, less on Easy', () => {
   const make = easy => small(['..........', '..........'], [S('harrier', 0, 0)], [S('tina', 8, 0), S('shrike', 9, 1)], { easy }), b = make(false), [, t, s] = b.units; b.phase = 'enemy'; s.hp = 1000; const p = R.plan(b, t); assert.equal(p.repair, s); assert.equal(R.dist(p.to, s), 1); R.auto(b, t); assert.equal(s.hp, 1000 + stats.tina.repair); assert.ok(t.done); assert.ok(make(true).units[1].repair < stats.tina.repair);
 });
 test('a base: enemies fire on it when it is in range, it cannot be entered, and the battle is lost with it', () => {
