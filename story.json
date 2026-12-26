@@ -4,7 +4,7 @@
     "duarte": {"name":"Elena Duarte","job":"Captain of Pegasus"},
     "arata": {"name":"Kenji Arata","job":"Captain of Brionac"},
     "reyk": {"name":"Tomas Reyk","job":"Pilot of Harrier"},
-    "haddad": {"name":"Leila Haddad","job":"Pilot of Kingfisher"},
+    "conti": {"name":"Bruno Conti","job":"Pilot of Kingfisher"},
     "varga": {"name":"Sable Varga","job":"Leader of the Raiders","enemy":true}
   },
   "chapters": [
@@ -67,12 +67,12 @@
       "after": [["duarte","Three hundred people, and every one of them just said thank you. On the same channel."]]
     },
     "colony-run": {
-      "before": [["haddad","I fly cargo, Commander. I don't fight. But I was born in that colony, and they are running out of air."], ["moreau","Then we'll do the fighting. Stay in the shade when the sun flares."]],
-      "after": [["haddad","Docked. The air plant is running. My mother says you're all too thin."]]
+      "before": [["conti","I fly cargo, Commander. I don't fight. But I was born in that colony, and they are running out of air."], ["moreau","Then we'll do the fighting. Stay in the shade when the sun flares."]],
+      "after": [["conti","Docked. The air plant is running. My mother says you're all too thin."]]
     },
     "glass-sky": {
-      "before": [["haddad","They're inside. Please, mind the windows. That glass is all we have."]],
-      "after": [["haddad","The sky held. Children are drawing your ships on the walls."], ["arata","We found where the Raiders came from. I hoped never to see that place again."]]
+      "before": [["conti","They're inside. Please, mind the windows. That glass is all we have."]],
+      "after": [["conti","The sky held. Children are drawing your ships on the walls."], ["arata","We found where the Raiders came from. I hoped never to see that place again."]]
     },
     "space-fortress": {
       "before": [["arata","We built this fortress in the war. Break the generators first. Until then you're only scratching Poseidon."]],
@@ -83,5 +83,5 @@
       "after": [["reyk","It's quiet. Really quiet, this time."]]
     }
   },
-  "ending": [["duarte","The gates are closing. All of them, one after the other."], ["haddad","An escape pod came out of the last one. One person on board, alive. She asked for you by name."], ["arata","Varga will have a trial. That is more than the war gave most of us."], ["moreau","And the fleet is going home. After you, Commander."]]
+  "ending": [["duarte","The gates are closing. All of them, one after the other."], ["conti","An escape pod came out of the last one. One person on board, alive. She asked for you by name."], ["arata","Varga will have a trial. That is more than the war gave most of us."], ["moreau","And the fleet is going home. After you, Commander."]]
 }
