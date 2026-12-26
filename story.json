@@ -4,7 +4,7 @@
     "duarte": {"name":"Elena Duarte","job":"Captain of Pegasus"},
     "arata": {"name":"Kenji Arata","job":"Captain of Brionac"},
     "reyk": {"name":"Tomas Reyk","job":"Pilot of Harrier"},
-    "haddad": {"name":"Leila Haddad","job":"Pilot of Origin"},
+    "haddad": {"name":"Leila Haddad","job":"Pilot of Kingfisher"},
     "varga": {"name":"Sable Varga","job":"Leader of the Raiders","enemy":true}
   },
   "chapters": [

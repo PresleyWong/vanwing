@@ -1,6 +1,6 @@
 {
  "id": "origin",
- "name": "Origin",
+ "name": "Kingfisher",
  "livery": "Shale",
  "length": 56,
  "metres": 168,
@@ -103,17 +103,17 @@
   "high": {
    "file": "high.glb",
    "triangles": 83342,
-   "bytes": 2933336
+   "bytes": 2938996
   },
   "mid": {
    "file": "mid.glb",
    "triangles": 30000,
-   "bytes": 769800
+   "bytes": 771596
   },
   "low": {
    "file": "low.glb",
    "triangles": 10000,
-   "bytes": 260648
+   "bytes": 260364
   }
  }
 }
