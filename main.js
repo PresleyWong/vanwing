@@ -5,7 +5,7 @@ import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { listShips, iconUrl } from './shared/code/ships.js';
 import * as R from './rules.js';
-import * as U from './upgrades.js'; import * as T from './team.js'; import * as L from './layouts.js'; import * as C from './campaign.js';
+import * as U from './upgrades.js'; import * as T from './team.js'; import * as L from './layouts.js'; import * as C from './campaign.js'; import * as Radio from './radio.js';
 import { BattleMap } from './map.js';
 import { farLook } from './deepspace.js';
 import { Duel } from './duel.js'; import { Showcase } from './showcase.js';
@@ -23,9 +23,9 @@ const map = new BattleMap(renderer), sides = {};
 const duel = new Duel(renderer, {
   open(l, r, before) { $('duel').hidden = false; $('tags').hidden = $('panel').hidden = $('top').hidden = true; for (const [id, u] of [['dl', l], ['dr', r]]) { const bar = el('i'), n = el('span'), lag = el('i', { className: 'lag' }); lag.style.width = before[u.id] / u.maxHp * 100 + '%'; $(id).className = 'side ' + u.team; $(id).replaceChildren(el('b', { textContent: u.name }), el('div', { className: 'bar' }, lag, bar), n); sides[u.id] = { bar, n, u, lag }; this.hp(u, before[u.id]); } },
   hp(u, hp) { const s = sides[u.id]; level(s.bar, hp / u.maxHp); s.lag.style.width = hp / u.maxHp * 100 + '%'; s.n.textContent = `${num(hp)} / ${num(u.maxHp)}`; },
-  call(from, weapon, to, stance, covered) { $('call').textContent = `${from.name}: ${weapon}` + (covered ? ` · ${to.name} covers ${covered}` : stance === 'evade' ? ` · ${to.name} evades` : stance === 'guard' ? ` · ${to.name} guards` : ''); },
-  damage(u, e, [x, y]) { const p = el('span', { className: `pop big${e.barred ? ' held' : e.hit ? ' loss' : ''}${e.crit ? ' crit' : ''}` }, ...struck(e)); p.style.top = y + '%'; $('duel').append(p); within(p, x / 100 * innerWidth); setTimeout(() => p.remove(), 1400); this.hp(u, e.hp); },
-  close() { $('duel').hidden = true; $('duel').querySelectorAll('.pop').forEach(p => p.remove()); $('tags').hidden = false; $('top').hidden = mode === 'start'; },
+  call(from, weapon, to, stance, covered, e) { chatter(e, 'fire'); $('call').textContent = `${from.name}: ${weapon}` + (covered ? ` · ${to.name} covers ${covered}` : stance === 'evade' ? ` · ${to.name} evades` : stance === 'guard' ? ` · ${to.name} guards` : ''); },
+  damage(u, e, [x, y]) { chatter(e, 'hit'); const p = el('span', { className: `pop big${e.barred ? ' held' : e.hit ? ' loss' : ''}${e.crit ? ' crit' : ''}` }, ...struck(e)); p.style.top = y + '%'; $('duel').append(p); within(p, x / 100 * innerWidth); setTimeout(() => p.remove(), 1400); this.hp(u, e.hp); },
+  close() { cue = null; $('said').replaceChildren(); $('duel').hidden = true; $('duel').querySelectorAll('.pop').forEach(p => p.remove()); $('tags').hidden = false; $('top').hidden = mode === 'start'; },
 }), show = new Showcase(duel);
 const within = (p, x) => { const half = p.offsetWidth / 2 + 6; p.style.left = Math.max(half, Math.min(innerWidth - half, x)) + 'px'; };   // a number over a ship at the edge must not be cut off
 const pass = new RenderPass(map.scene, map.camera), composer = new EffectComposer(renderer), bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), .32, .4, .97); composer.addPass(pass); composer.addPass(bloom); composer.addPass(new OutputPass());
@@ -47,11 +47,11 @@ let auto = store.get('auto') ?? false;   // quick defence
 let pilot = false, reply = null;   // auto play (off at the start of every battle), and how it answers an attack that is waiting for you
 // Lost hull is always shown with a minus sign, and in red (.pop.loss)
 const loss = n => (n > 0 ? '−' : '') + num(n), struck = e => e.barred ? ['Blocked'] : e.hit ? [e.crit && el('i', { textContent: 'Critical ' }), loss(e.dmg)].filter(Boolean) : ['Miss'];
-const STILL = matchMedia('(prefers-reduced-motion: reduce)').matches; let scenes = store.get('scenes') ?? !STILL;   // attack scenes: true (full), 'short' or false (off)
+const STILL = matchMedia('(prefers-reduced-motion: reduce)').matches; let scenes = store.get('scenes') ?? !STILL, radio = store.get('radio') ?? true;   // attack scenes: true (full), 'short' or false (off). radio: the crew speaks in them
 const tags = new Map(), stats = await json('ship-stats.json'), ships = await listShips(), names = Object.fromEntries(ships.map(s => [s.id, s.name])), crew = T.pool(ships, stats);   // crew: the ships the player commands
 const levels = await Promise.all((await json('levels/index.json')).map(async id => ({ id, ...await json(`levels/${id}.json`) })));
 
-const story = await json('story.json');
+const story = await json('story.json'), voices = await json('voices.json');
 
 // Money and upgrades. Battles won before there was money are paid when the fleet is first made
 const retired = [{ id: 'picket-line', reward: 1500, module: 'booster' }, { id: 'hammer-and-anvil', reward: 2500, module: 'scope' }], paid = [...levels, ...retired];   // battles taken out of the game: what they earned stays
@@ -77,7 +77,7 @@ function sync() {
   roll(); for (const [k, t] of works) { t.box.hidden = !b.works[k].hp; level(t.bar, b.works[k].hp / b.works[k].maxHp); }
   setMusic({ heat: heat(b, R.dist) }); if (b.base) level(home.bar, b.base.hp / b.base.maxHp);
   $('earned').textContent = `Earned ${cash(U.spoils(b).total)}`; const own = b.phase === 'player'; $('phase').textContent = `${own ? 'Your' : 'Enemy'}\u00a0turn\u00a0${Math.min(b.turn, b.turns ?? b.turn)}${b.turns ? ' of\u00a0' + b.turns : ''}`; $('phase').className = b.phase; $('goal').textContent = (b.dock && map.narrow ? `Dock ${names[b.dock.ship]}` : goal()) + (b.bonus ? `. City bonus ${num(U.cityBonus(b))}` : '') + (b.hidden?.length ? '. Some may be hiding' : '') + (R.standing(b, 'generator').length ? `. Generators left: ${R.standing(b, 'generator').length}` : '') + (b.dock ? (R.docksOpen(b) ? (map.narrow ? ': open' : '. The docks are open') : map.narrow ? ` from turn ${b.dock.opens}` : `. The docks open on turn ${b.dock.opens}`) : '') + (b.flare ? (R.flareIn(b) === 1 ? (map.narrow ? '. Flare next!' : '. Solar flare after this turn!') : `. ${map.narrow ? 'Flare' : 'Solar flare'} in ${R.flareIn(b)} turns`) : '') + (b.panes ? `. Windows broken: ${R.breaches(b).length} of ${b.panes}` : '') + (b.base && !map.narrow ? `. Base hull ${num(b.base.hp)}` : ''); const ready = R.alive(b, 'player').filter(u => !u.done).length;
-  $('end').disabled = !own || mode === 'busy' || !!b.result; $('end').classList.toggle('ready', own && !ready); $('auto').querySelector('span').textContent = `Quick defence ${auto ? 'on' : 'off'}`; $('auto').setAttribute('aria-pressed', auto); $('pilot').disabled = !!b.result; $('pilot').querySelector('span').textContent = `Auto play ${pilot ? 'on' : 'off'}`; $('pilot').setAttribute('aria-pressed', pilot); $('scenes').textContent = `Scenes: ${scenes === 'short' ? 'short' : scenes ? 'full' : 'off'}`; $('scenes').setAttribute('aria-label', `Attack scenes ${scenes === 'short' ? 'short' : scenes ? 'full' : 'off'}. Change them`);
+  $('end').disabled = !own || mode === 'busy' || !!b.result; $('end').classList.toggle('ready', own && !ready); $('auto').querySelector('span').textContent = `Quick defence ${auto ? 'on' : 'off'}`; $('auto').setAttribute('aria-pressed', auto); $('pilot').disabled = !!b.result; $('pilot').querySelector('span').textContent = `Auto play ${pilot ? 'on' : 'off'}`; $('pilot').setAttribute('aria-pressed', pilot); $('scenes').textContent = `Scenes: ${scenes === 'short' ? 'short' : scenes ? 'full' : 'off'}`; $('scenes').setAttribute('aria-label', `Attack scenes ${scenes === 'short' ? 'short' : scenes ? 'full' : 'off'}. Change them`); $('radio').textContent = `Crew lines ${radio ? 'on' : 'off'}`; $('radio').setAttribute('aria-pressed', radio); $('radio').disabled = !scenes;
 }
 
 // Your ships in a row: hull, who has acted and who is lost. A tap on one selects it, as on the map
@@ -244,9 +244,14 @@ async function steer(u) {
 }
 async function slip(u) { const to = R.retreat(b, u); if (to?.cost) { await tween(.15); await travel(u, to); } }   // a striker's move after its attack
 
+// The crew in an attack scene: a small strip with a face and one line. It goes by itself, and never makes a scene longer
+let cue = null; const faces = new Map();   // cue: what will be said in this scene; faces: ready before the battle starts
+function meet() { for (const who of Radio.speakers(voices, [...b.units, ...b.hidden ?? []])) if (!faces.has(who)) { const i = el('img', { src: `faces/${who}.webp`, alt: '' }); faces.set(who, i); i.decode().catch(() => faces.delete(who)); } }
+function chatter(e, at) { const l = cue; if (l?.e !== e || l.at !== at) return; cue = null; const box = el('div', { className: l.enemy ? 'foe' : '' }, faces.get(l.who), el('div', {}, el('b', { textContent: l.name }), el('p', { textContent: l.text }))); $('said').replaceChildren(box); }
 async function exchange(a, w, t, stance) {
   const id = run, before = Object.fromEntries(b.units.map(u => [u.id, u.hp])), log = R.attack(b, a, w, t, stance), unit = i => b.units[i], shield = log[0].cover && unit(log[0].to);
   if (shield) { note(`${shield.name} covers ${t.name}`, shield.team); await tween(.7); if (id !== run) return; }
+  cue = scenes && radio ? Radio.pick(voices, log, b.units, { brief: scenes === 'short' }) : null;
   if (scenes) await duel.play(a, shield || t, log, before, scenes === 'short').catch(e => console.warn('Attack scene skipped:', e)); else for (const e of log) { await map.fire(e, unit(e.from), unit(e.to)); if (id !== run) return; pop(unit(e.to), struck(e), e.barred ? 'held' : e.hit ? 'loss' : ''); await tween(.3); }
   if (id === run) for (const e of log) if (e.drain && unit(e.to).hp > 0) pop(unit(e.to), `−${e.drain} energy`, 'harm');
   if (id === run) for (const e of log) if (e.barred && unit(e.to).hp > 0) pop(unit(e.to), `Barrier: −${e.barred} energy`, 'harm low');
@@ -329,7 +334,7 @@ async function begin(id, saved) {
   guide.start(learn); $('start').hidden = $('campaign').hidden = $('hangar').hidden = $('team').hidden = true; $('top').hidden = false; if (!saved) store.set('campaign', way === 'campaign' ? id : null); cursor = null; map.point(); $('tags').replaceChildren(); tags.clear();
   b.units.forEach(tag); line(); works.clear(); for (const k in b.works ?? {}) { const bar = el('i'), box = el('div', { className: 'tag enemy' }, el('span', { textContent: PART[b.works[k].kind] }), el('div', { className: 'bar' }, bar)); box.style.visibility = 'hidden'; works.set(k, { box, bar }); $('tags').append(box); } home = null; if (b.base) { const bar = el('i'), box = el('div', { className: 'tag player' }, el('b', { textContent: 'Base' }), el('div', { className: 'bar' }, bar)); box.style.visibility = 'hidden'; home = { box, bar }; $('tags').append(box); }
   sync(); setMusic({ theme: null, place: b.look ?? b.place }); const when = [b.time, b.weather].filter(x => x && x !== 'clear').join(', '); curtain('loading', l.name, when, l.goal); await pause(60); if (mine !== run) return;
-  try { setting(b.place, b.time, farLook(b), b.weather); await map.load(b); if (mine !== run) return; if (scenes) await Promise.race([ready(), pause(8000)]); } catch (e) { console.error(e); if (mine === run) { title(); note('The ships could not be loaded. Check the server and try again.', 'enemy', 5); } return; }
+  try { setting(b.place, b.time, farLook(b), b.weather); await map.load(b); if (mine !== run) return; meet(); if (scenes) await Promise.race([ready(), pause(8000)]); } catch (e) { console.error(e); if (mine === run) { title(); note('The ships could not be loaded. Check the server and try again.', 'enemy', 5); } return; }
   if (mine !== run) return; store.set('save', b); setMusic({ theme: themeOf(b), mood: 'player' });
   if (saved || STILL) note(l.name + (when && ', ' + when), 'player', 1.6); else { const seen = store.get('opened') ?? []; store.set('opened', [...new Set([...seen, id])]); curtain('film'); await map.opening(!seen.includes(id)); if (mine !== run) return; }
   curtain(); play('turn', 'player'); idle(); if (pilot) takeOver();
@@ -502,6 +507,7 @@ function setGrid(on) { map.showGrid(on); store.set('grid', on); const x = $('lin
 $('lines').onclick = () => { setGrid(!map.lines); note(`Grid ${map.lines ? 'on' : 'off'}`); }; setGrid(store.get('grid') ?? true);
 addEventListener('keydown', e => { if ((e.key === 'g' || e.key === 'G') && !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey && mode !== 'start' && !duel.on) $('lines').onclick(); });
 $('scenes').onclick = () => { scenes = scenes === 'short' ? false : scenes ? 'short' : true; store.set('scenes', scenes); sync(); if (scenes === true) ready(); };
+$('radio').onclick = () => { radio = !radio; store.set('radio', radio); sync(); };
 
 // One button for sound, here and on the start page: everything, effects only, off
 const SAYS = { all: 'Sound on', effects: 'Effects only', off: 'Sound off' };

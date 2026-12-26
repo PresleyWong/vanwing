@@ -1,5 +1,5 @@
 import test from 'node:test'; import assert from 'node:assert/strict'; import { existsSync, readFileSync } from 'node:fs';
-import * as R from './rules.js'; import * as U from './upgrades.js'; import * as T from './team.js'; import * as L from './layouts.js'; import * as M from './music.js'; import { Guide } from './guide.js'; import * as C from './campaign.js';
+import * as R from './rules.js'; import * as U from './upgrades.js'; import * as T from './team.js'; import * as L from './layouts.js'; import * as M from './music.js'; import { Guide } from './guide.js'; import * as C from './campaign.js'; import * as Radio from './radio.js';
 const read = f => JSON.parse(readFileSync(new URL(f, import.meta.url))), stats = read('ship-stats.json'), ids = read('levels/index.json');
 // Three ships that left the game stay here as stand-ins for the tests of the rules, with their last numbers, so tuning a real ship does not disturb those tests
 const cast = { ...stats,
@@ -349,4 +349,18 @@ test('battles count in any order, and the next one is the first that is not won'
 test('the route fits its page at every width, and no two battles touch', () => {
   for (const width of [300, 366, 700, 1059, 1060, 1240, 1280]) { const { stops, height } = C.place(story, width); assert.equal(stops.length, ids.length); for (const s of stops) assert.ok(s.x >= 38 && s.x <= width - 38 && s.y >= 38 && s.y <= height - 38, `${s.id} at ${width}`);
     stops.forEach((a, i) => stops.slice(i + 1).forEach(b => assert.ok(Math.hypot(a.x - b.x, a.y - b.y) > 84, `${a.id} and ${b.id} at ${width}`))); }
+});
+
+// ---------- Crew lines ----------
+const voices = read('voices.json');
+test('crew lines: every ship of the player has a person with a face and lines for every moment', () => {
+  const ships = read('shared/ships/ships.json').filter(s => !s.enemy && stats[s.id]).map(s => s.id); assert.deepEqual(Object.keys(voices).filter(s => !voices[s].enemy).sort(), ships.sort());
+  for (const [ship, v] of Object.entries(voices)) { assert.ok(stats[ship], ship); assert.ok(existsSync(new URL(`faces/${v.who}.webp`, import.meta.url)), v.who); assert.equal(story.cast[v.who]?.name ?? v.name, v.name); for (const k of ['fire', 'kill', 'hurt', 'dodge', 'lost', ...(v.enemy ? [] : ['block'])]) assert.ok(v.lines[k]?.length, `${ship} ${k}`); }
+});
+test('crew lines: one line at most, at the right moment, and always when a ship is destroyed', () => {
+  const units = [{ ship: 'paladin' }, { ship: 'shrike' }, { ship: 'andromeda' }, { ship: 'andromeda', form: 'last' }], pick = (e, o) => Radio.pick(voices, [].concat(e), units, { chance: 1, random: () => .99, ...o }), hit = { from: 1, to: 0, hit: true };
+  assert.equal(pick(hit).kind, 'hurt'); assert.equal(pick({ ...hit, barred: 15 }).kind, 'block'); assert.equal(pick({ ...hit, hit: false }).kind, 'dodge'); assert.equal(pick(hit).at, 'hit'); assert.equal(pick(hit, { brief: true }), null); assert.equal(pick({ from: 0, to: 1, hit: true }).at, 'fire');
+  assert.equal(pick(hit, { chance: 0 }), null); assert.equal(pick({ ...hit, dead: true }, { chance: 0 }).kind, 'lost'); assert.equal(pick({ from: 0, to: 1, hit: true, dead: true }, { chance: 0 }).kind, 'kill'); assert.equal(pick({ from: 0, to: 2, hit: true, dead: true }).who, 'varga');
+  assert.equal(pick({ from: 0, to: 3, hit: true, dead: true }).who, 'moreau'); assert.deepEqual(Radio.speakers(voices, units), ['moreau', 'varga']); assert.deepEqual(Radio.speakers(voices, [units[3]]), []);
+  const a = pick(hit).text; assert.notEqual(pick(hit).text, a);
 });

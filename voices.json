@@ -1,0 +1,364 @@
+{
+ "paladin": {
+  "who": "moreau",
+  "name": "Ines Moreau",
+  "lines": {
+   "fire": [
+    "Steady. On my mark... fire.",
+    "Target locked. Fire.",
+    "One clean shot. Take it."
+   ],
+   "kill": [
+    "Target down. Check for survivors.",
+    "That one is finished. Next."
+   ],
+   "hurt": [
+    "Damage report. Now.",
+    "We can take that."
+   ],
+   "dodge": [
+    "Clean miss. Hold course."
+   ],
+   "block": [
+    "Barrier held. As planned."
+   ],
+   "lost": [
+    "All hands to the pods. That's an order."
+   ]
+  }
+ },
+ "harrier": {
+  "who": "reyk",
+  "name": "Tomas Reyk",
+  "lines": {
+   "fire": [
+    "Knock, knock!",
+    "Watch this one, Commander.",
+    "Coming in fast. Try to keep up."
+   ],
+   "kill": [
+    "Ha! Did everybody see that?",
+    "Scratch one. Who's next?"
+   ],
+   "hurt": [
+    "I'm hit! Still flying, though.",
+    "Hey! I just had that painted."
+   ],
+   "dodge": [
+    "Too slow!"
+   ],
+   "block": [
+    "Love this barrier."
+   ],
+   "lost": [
+    "Harrier's done. I'm out, I'm out!"
+   ]
+  }
+ },
+ "pegasus": {
+  "who": "duarte",
+  "name": "Elena Duarte",
+  "lines": {
+   "fire": [
+    "I'd rather fix things, but fine.",
+    "All decks, brace. Firing.",
+    "Stay away from my people."
+   ],
+   "kill": [
+    "No fixing that one.",
+    "It's over. Look for their pods."
+   ],
+   "hurt": [
+    "Repair teams, with me!",
+    "I can patch that."
+   ],
+   "dodge": [
+    "Good. Less work for me."
+   ],
+   "block": [
+    "Barrier's fine. So are we."
+   ],
+   "lost": [
+    "Leave the tools! Everybody out!"
+   ]
+  }
+ },
+ "lancer": {
+  "who": "arata",
+  "name": "Kenji Arata",
+  "lines": {
+   "fire": [
+    "Now.",
+    "I have done this before.",
+    "Patience. And... fire."
+   ],
+   "kill": [
+    "One less. Keep moving.",
+    "I take no joy in it."
+   ],
+   "hurt": [
+    "This ship has had worse.",
+    "Hm. A fair shot."
+   ],
+   "dodge": [
+    "They are in a hurry."
+   ],
+   "block": [
+    "Save your ammunition."
+   ],
+   "lost": [
+    "She carried us far enough. Go."
+   ]
+  }
+ },
+ "origin": {
+  "who": "conti",
+  "name": "Bruno Conti",
+  "lines": {
+   "fire": [
+    "I'm a cargo pilot, you know!",
+    "Special delivery!",
+    "Sorry about this. Not very sorry."
+   ],
+   "kill": [
+    "Did I do that?",
+    "Mamma mia. It's gone."
+   ],
+   "hurt": [
+    "Mind the cargo!",
+    "That's coming off my pay!"
+   ],
+   "dodge": [
+    "Missed me! Oh, thank you."
+   ],
+   "block": [
+    "Best thing I ever bought."
+   ],
+   "lost": [
+    "Kingfisher's going down. I'm bailing out!"
+   ]
+  }
+ },
+ "democles": {
+  "who": "lund",
+  "name": "Harald Lund",
+  "lines": {
+   "fire": [
+    "All tubes. Let them have it.",
+    "This is how we did it in my day.",
+    "Hold still, youngster."
+   ],
+   "kill": [
+    "Fifty years, and I still have it.",
+    "Down she goes."
+   ],
+   "hurt": [
+    "I've had colds worse than that.",
+    "Is that all?"
+   ],
+   "dodge": [
+    "Clean your sights, boy."
+   ],
+   "block": [
+    "Knock louder."
+   ],
+   "lost": [
+    "Off with you all. I'll close the door."
+   ]
+  }
+ },
+ "warship": {
+  "who": "do",
+  "name": "Do Min-jae",
+  "lines": {
+   "fire": [
+    "Numbers look good. Firing.",
+    "Range confirmed. Fire.",
+    "All guns, same point."
+   ],
+   "kill": [
+    "Confirmed. Target destroyed.",
+    "Exactly as calculated."
+   ],
+   "hurt": [
+    "Hull is holding. Go on.",
+    "I did not plan for that."
+   ],
+   "dodge": [
+    "Off by two degrees."
+   ],
+   "block": [
+    "Within limits. Barely."
+   ],
+   "lost": [
+    "Fafnir is lost. Crew is away."
+   ]
+  }
+ },
+ "warden": {
+  "who": "zhou",
+  "name": "Lian Zhou",
+  "lines": {
+   "fire": [
+    "Okay. Okay! Fire!",
+    "Galactica, all batteries!",
+    "My first captain taught me this."
+   ],
+   "kill": [
+    "We got it! We really got it!",
+    "Good work, everyone. Breathe."
+   ],
+   "hurt": [
+    "We're okay! Are we okay?",
+    "Seal that deck, quickly!"
+   ],
+   "dodge": [
+    "That was close!"
+   ],
+   "block": [
+    "It held! It actually held!"
+   ],
+   "lost": [
+    "Get everyone out. I'll go last."
+   ]
+  }
+ },
+ "gladius": {
+  "who": "rojas",
+  "name": "Mateo Rojas",
+  "lines": {
+   "fire": [
+    "Smile, you're on my scope!",
+    "Let's dance!",
+    "Here comes the good part."
+   ],
+   "kill": [
+    "And that's the show!",
+    "Drinks are on me tonight!"
+   ],
+   "hurt": [
+    "Ow! That was rude.",
+    "Still pretty. Still flying."
+   ],
+   "dodge": [
+    "Nice try, friend!"
+   ],
+   "block": [
+    "Not today!"
+   ],
+   "lost": [
+    "Okay, that's my exit. Ejecting!"
+   ]
+  }
+ },
+ "mundi": {
+  "who": "adeyemi",
+  "name": "Samuel Adeyemi",
+  "lines": {
+   "fire": [
+    "You were warned. Fire.",
+    "Let us end this quickly.",
+    "Main guns, if you please."
+   ],
+   "kill": [
+    "A waste of a good ship.",
+    "Note the time. Target destroyed."
+   ],
+   "hurt": [
+    "Remain at your stations.",
+    "My tea. They spilled my tea."
+   ],
+   "dodge": [
+    "Poor form."
+   ],
+   "block": [
+    "The barrier stands. So do we."
+   ],
+   "lost": [
+    "It was an honour. To the pods, all."
+   ]
+  }
+ },
+ "gx7": {
+  "who": "greene",
+  "name": "Tasha Greene",
+  "lines": {
+   "fire": [
+    "Missiles hot. Bye-bye!",
+    "Big ship, big target.",
+    "You picked the wrong girl."
+   ],
+   "kill": [
+    "Boom! That's how it's done.",
+    "Told you I could do it."
+   ],
+   "hurt": [
+    "Okay, now I'm angry.",
+    "Lights are red. All of them."
+   ],
+   "dodge": [
+    "Can't touch this ship!"
+   ],
+   "block": [
+    "Didn't feel a thing."
+   ],
+   "lost": [
+    "Mastiff's had it. Punching out!"
+   ]
+  }
+ },
+ "valkyrie": {
+  "who": "holm",
+  "name": "Astrid Holm",
+  "lines": {
+   "fire": [
+    "Valkyrie, firing.",
+    "No mercy, no hurry.",
+    "Cut them open."
+   ],
+   "kill": [
+    "It's done.",
+    "They should have run."
+   ],
+   "hurt": [
+    "Noted. My turn next.",
+    "Ignore it. Keep aiming."
+   ],
+   "dodge": [
+    "Not even near."
+   ],
+   "block": [
+    "Cold. Like it should be."
+   ],
+   "lost": [
+    "Valkyrie falls. The crew does not."
+   ]
+  }
+ },
+ "andromeda": {
+  "who": "varga",
+  "name": "Sable Varga",
+  "enemy": true,
+  "lines": {
+   "fire": [
+    "You should have stayed at home.",
+    "This is my sky, Commander.",
+    "Everything we have. On that one."
+   ],
+   "kill": [
+    "Take that back to your fleet.",
+    "Who is next, Commander?"
+   ],
+   "hurt": [
+    "You will pay for that.",
+    "Is that your best?"
+   ],
+   "dodge": [
+    "You shoot like a tourist."
+   ],
+   "lost": [
+    "This isn't over. It never is."
+   ]
+  }
+ }
+}
